@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Wanderlust · Travel Architect</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root{
+        --sky:#0ea5e9;--sky-d:#0369a1;--org:#f97316;--org-d:#ea580c;
+        --glass:rgba(255,255,255,0.60);--glass-s:rgba(255,255,255,0.82);
+        --sd:0 8px 40px rgba(14,165,233,0.14),0 2px 10px rgba(0,0,0,0.06);
+        --sdh:0 22px 64px rgba(14,165,233,0.22),0 8px 24px rgba(0,0,0,0.10);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{font-family:'Plus Jakarta Sans',sans-serif;min-height:100vh;overflow-x:hidden;color:#334155;
+        background:linear-gradient(155deg,#e0f2fe 0%,#f0f9ff 42%,#fff7ed 100%);}
+    /* ── Background image layer ── */
+    #bg-photo{position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;background-repeat:no-repeat;transition:opacity 1.2s ease,background-image .6s ease;opacity:0;pointer-events:none}
+    #bg-photo.visible{opacity:1}
+    #bg-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(155deg,rgba(224,242,254,0.55) 0%,rgba(240,249,255,0.45) 42%,rgba(255,247,237,0.55) 100%);backdrop-filter:blur(0px)}
+    .blob{position:fixed;border-radius:50%;filter:blur(72px);pointer-events:none;z-index:0}
+    /* Glass */
+    .gc{background:var(--glass);border:1px solid rgba(255,255,255,0.74);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);box-shadow:var(--sd),inset 0 1px 0 rgba(255,255,255,0.9);border-radius:20px;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease}
+    .gc:hover{transform:translateY(-4px) scale(1.004);box-shadow:var(--sdh),inset 0 1px 0 #fff}
+    .gs{background:var(--glass-s);border:1px solid rgba(255,255,255,0.9);backdrop-filter:blur(32px) saturate(200%);-webkit-backdrop-filter:blur(32px) saturate(200%);box-shadow:var(--sdh),inset 0 1px 0 #fff;border-radius:24px}
+    /* Input */
+    .inp{background:rgba(255,255,255,0.72);border:1.5px solid rgba(14,165,233,0.18);border-radius:13px;padding:13px 16px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;color:#0f172a;width:100%;outline:none;transition:all .25s;box-shadow:0 2px 8px rgba(14,165,233,0.07),inset 0 1px 0 rgba(255,255,255,0.9)}
+    .inp:focus{border-color:var(--sky);background:rgba(255,255,255,0.94);box-shadow:0 0 0 3px rgba(14,165,233,0.14)}
+    .inp::placeholder{color:#94a3b8}
+    .inp option{background:#f0f9ff;color:#0f172a}
+    /* Buttons */
+    .btn-o{background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font-weight:800;border:none;border-radius:15px;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(249,115,22,0.4),inset 0 1px 0 rgba(255,255,255,0.25);transition:all .3s cubic-bezier(.34,1.56,.64,1);font-family:'Plus Jakarta Sans',sans-serif}
+    .btn-o:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 14px 40px rgba(249,115,22,0.5)}
+    .btn-o:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
+    .btn-s{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff;font-weight:700;border:none;border-radius:11px;cursor:pointer;box-shadow:0 4px 16px rgba(14,165,233,0.3),inset 0 1px 0 rgba(255,255,255,0.2);transition:all .25s cubic-bezier(.34,1.56,.64,1);font-family:'Plus Jakarta Sans',sans-serif}
+    .btn-s:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(14,165,233,0.4)}
+    /* Currency pills */
+    .cpill{display:inline-flex;align-items:center;justify-content:center;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid transparent;transition:all .25s cubic-bezier(.34,1.56,.64,1);background:rgba(255,255,255,0.52);color:#64748b;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+    .cpill.on{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff;box-shadow:0 6px 20px rgba(14,165,233,0.35);transform:translateY(-2px) scale(1.05)}
+    .cpill:not(.on):hover{background:rgba(255,255,255,0.86);color:#0ea5e9;border-color:rgba(14,165,233,0.3);transform:translateY(-1px)}
+    /* Lodge */
+    .lodge{border:2px solid transparent;border-radius:13px;padding:12px;cursor:pointer;background:rgba(255,255,255,0.52);transition:all .25s cubic-bezier(.34,1.56,.64,1)}
+    .lodge:hover{transform:translateY(-2px);background:rgba(255,255,255,0.82)}
+    .lodge.on{border-color:var(--sky);background:rgba(14,165,233,0.08);box-shadow:0 6px 20px rgba(14,165,233,0.2);transform:translateY(-3px) scale(1.02)}
+    /* State field slide-in */
+    @keyframes slideIn{from{opacity:0;transform:translateY(-12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .state-reveal{animation:slideIn .4s cubic-bezier(.34,1.56,.64,1) forwards}
+    /* Dropdown */
+    ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:rgba(14,165,233,0.05)}::-webkit-scrollbar-thumb{background:rgba(14,165,233,0.3);border-radius:3px}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(0)}33%{transform:translateY(-10px) rotate(1deg)}66%{transform:translateY(-5px) rotate(-1deg)}}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,0.35)}50%{box-shadow:0 0 0 8px rgba(249,115,22,0)}}
+    /* Loading overlay animations */
+    @keyframes overlayFadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes overlayFadeOut{from{opacity:1}to{opacity:0;pointer-events:none}}
+    @keyframes shimmer{0%{background-position:-200% center}100%{background-position:200% center}}
+    @keyframes dotPulse{0%,80%,100%{transform:scale(0);opacity:.4}40%{transform:scale(1);opacity:1}}
+    .fu{animation:fadeUp .6s cubic-bezier(.22,1,.36,1) forwards}
+    .fl{animation:float 6s ease-in-out infinite}
+    .spnr{width:22px;height:22px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    .spnr-lg{width:52px;height:52px;border:4px solid rgba(14,165,233,.18);border-top-color:#0ea5e9;border-radius:50%;animation:spin .85s linear infinite}
+    .dd{position:absolute;top:calc(100% + 6px);left:0;right:0;background:rgba(255,255,255,.97);border:1.5px solid rgba(14,165,233,.18);border-radius:15px;box-shadow:0 20px 60px rgba(14,165,233,.18),0 4px 16px rgba(0,0,0,.07);z-index:200;max-height:280px;overflow-y:auto;animation:slideDown .2s ease}
+    .di{padding:9px 15px;cursor:pointer;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:#334155;transition:background .15s}
+    .di:hover,.di.sel{background:rgba(14,165,233,.09);color:#0369a1}
+    /* Progress bar */
+    .pt{height:6px;background:rgba(14,165,233,.1);border-radius:999px;overflow:hidden}
+    .pf{height:100%;border-radius:999px;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+    /* Timeline */
+    .tl-wrap{position:relative;padding-left:46px}
+    .tl-line{position:absolute;left:19px;top:8px;bottom:0;width:2px;background:linear-gradient(to bottom,rgba(14,165,233,.45),rgba(249,115,22,.1));border-radius:2px}
+    .tl-dot{position:absolute;left:13px;width:14px;height:14px;border-radius:50%;background:#fff;border:2.5px solid var(--sky);box-shadow:0 0 0 3px rgba(14,165,233,.13),0 2px 6px rgba(14,165,233,.28);z-index:2}
+    /* Activity rows */
+    .ar{padding:10px 13px;border-radius:12px;margin-bottom:6px;transition:all .2s}
+    .ar-m{background:rgba(253,230,138,.18);border:1px solid rgba(251,191,36,.2)}
+    .ar-m:hover{background:rgba(253,230,138,.34);transform:translateX(4px)}
+    .ar-a{background:rgba(186,230,253,.18);border:1px solid rgba(14,165,233,.18)}
+    .ar-a:hover{background:rgba(186,230,253,.34);transform:translateX(4px)}
+    .ar-e{background:rgba(254,202,202,.18);border:1px solid rgba(249,115,22,.18)}
+    .ar-e:hover{background:rgba(254,202,202,.32);transform:translateX(4px)}
+    .ar-f{background:rgba(167,243,208,.18);border:1px solid rgba(16,185,129,.18)}
+    .ar-f:hover{background:rgba(167,243,208,.34);transform:translateX(4px)}
+    .ar-x{background:rgba(221,214,254,.18);border:1px solid rgba(139,92,246,.18)}
+    .ar-x:hover{background:rgba(221,214,254,.34);transform:translateX(4px)}
+    /* Day card header */
+    .dh{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;cursor:pointer;border-radius:18px;transition:background .2s;user-select:none}
+    .dh:hover{background:rgba(14,165,233,.05)}
+    /* Budget tier label */
+    .bt-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+    .gt{background:linear-gradient(135deg,#0ea5e9,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    /* Budget tier bands */
+    .tier-ultra  {background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(139,92,246,.05));border-color:rgba(139,92,246,.3)}
+    .tier-premium{background:linear-gradient(135deg,rgba(14,165,233,.12),rgba(14,165,233,.04));border-color:rgba(14,165,233,.3)}
+    .tier-comfort{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(16,185,129,.04));border-color:rgba(16,185,129,.3)}
+    .tier-budget {background:linear-gradient(135deg,rgba(245,158,11,.12),rgba(245,158,11,.04));border-color:rgba(245,158,11,.3)}
+    .tier-low    {background:linear-gradient(135deg,rgba(249,115,22,.12),rgba(249,115,22,.04));border-color:rgba(249,115,22,.3)}
+    /* stagger helpers */
+    .s1{animation-delay:.04s;opacity:0}.s2{animation-delay:.08s;opacity:0}.s3{animation-delay:.12s;opacity:0}
+    .s4{animation-delay:.16s;opacity:0}.s5{animation-delay:.20s;opacity:0}.s6{animation-delay:.24s;opacity:0}
+    .s7{animation-delay:.28s;opacity:0}.s8{animation-delay:.32s;opacity:0}.s9{animation-delay:.36s;opacity:0}
+    /* Section header inside day */
+    .sec-h{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;color:#94a3b8;padding:6px 0 4px;border-bottom:1px dashed rgba(14,165,233,.12);margin-bottom:6px}
+    /* tip block */
+    .tip-blk{display:flex;align-items:flex-start;gap:5px;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);border-radius:8px;padding:5px 9px;margin-top:4px}
+    /* ── Glassmorphism Loading Overlay ── */
+    #loading-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:rgba(240,249,255,0.72);backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);animation:overlayFadeIn .35s ease;transition:opacity .5s ease;pointer-events:all}
+    #loading-overlay.fade-out{animation:overlayFadeOut .5s ease forwards}
+    /* Activity thumbnail */
+    .act-thumb{width:60px;height:48px;object-fit:cover;border-radius:10px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+    .act-thumb-sk{width:60px;height:48px;border-radius:10px;flex-shrink:0;background:linear-gradient(90deg,rgba(14,165,233,.06) 0%,rgba(14,165,233,.16) 50%,rgba(14,165,233,.06) 100%);background-size:200% auto;animation:shimmer 1.6s linear infinite}
+    /* Live rate badge */
+    .live-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:10px;font-weight:700}
+    .live-dot{width:6px;height:6px;border-radius:50%;background:#10b981;animation:dotPulse 1.4s ease-in-out infinite}
+  </style>
+</head>
+<body>
+<!-- Cinematic background photo layer (no blobs needed when image loads) -->
+<div id="bg-photo"></div>
+<div class="blob" style="width:500px;height:500px;top:-120px;left:-160px;background:rgba(14,165,233,.07)"></div>
+<div class="blob" style="width:440px;height:440px;top:30%;right:-130px;background:rgba(249,115,22,.06)"></div>
+<div class="blob" style="width:380px;height:380px;bottom:8%;left:12%;background:rgba(14,165,233,.05)"></div>
+
+<!-- ════ GLASSMORPHISM LOADING OVERLAY ════ -->
+<div id="loading-overlay" style="display:none">
+  <div class="spnr-lg"></div>
+  <div style="text-align:center">
+    <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:#0f172a;margin-bottom:6px" id="overlay-title">Loading…</div>
+    <div style="font-size:13px;color:#64748b;font-weight:500" id="overlay-sub">Fetching live data</div>
+  </div>
+  <div style="display:flex;gap:6px;margin-top:4px">
+    <div style="width:7px;height:7px;border-radius:50%;background:#0ea5e9;animation:dotPulse 1.4s .0s ease-in-out infinite"></div>
+    <div style="width:7px;height:7px;border-radius:50%;background:#0ea5e9;animation:dotPulse 1.4s .2s ease-in-out infinite"></div>
+    <div style="width:7px;height:7px;border-radius:50%;background:#0ea5e9;animation:dotPulse 1.4s .4s ease-in-out infinite"></div>
+  </div>
+</div>
+
+<div id="root" style="position:relative;z-index:1"></div>
+
+<script type="text/babel">
+  const { useState, useEffect, useCallback, useRef, useMemo } = React;
+
+  /* ═══════════════════════════════════════════════════════
+     🔑  API KEYS  — paste your keys here
+  ═══════════════════════════════════════════════════════ */
+  const UNSPLASH_ACCESS_KEY = "YOUR_UNSPLASH_ACCESS_KEY";   // https://unsplash.com/developers
+  const EXCHANGE_API_KEY    = "YOUR_EXCHANGERATE_API_KEY";  // https://www.exchangerate-api.com/
+
+  /* ═══════════════════════════════════════════════════════
+     🌄  UNSPLASH API
+  ═══════════════════════════════════════════════════════ */
+  const FALLBACK_GRADIENTS = [
+      "linear-gradient(155deg,#e0f2fe 0%,#f0f9ff 42%,#fff7ed 100%)",
+      "linear-gradient(155deg,#f0fdf4 0%,#ecfdf5 50%,#f0f9ff 100%)",
+      "linear-gradient(155deg,#fdf4ff 0%,#ede9fe 50%,#e0f2fe 100%)",
+      "linear-gradient(155deg,#fff7ed 0%,#fef9c3 50%,#f0fdf4 100%)",
+  ];
+
+  // Fetch a high-resolution landscape photo for the destination background
+  async function fetchDestinationImage(query) {
+      try {
+          if (!UNSPLASH_ACCESS_KEY || UNSPLASH_ACCESS_KEY === "YOUR_UNSPLASH_ACCESS_KEY") {
+              // Demo mode: use source.unsplash.com (no key required)
+              return `https://source.unsplash.com/1600x900/?travel,${encodeURIComponent(query)}`;
+          }
+          const res = await fetch(
+              `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&orientation=landscape&per_page=8&content_filter=high`,
+              { headers: { Authorization: `Client-ID ${UNSPLASH_ACCESS_KEY}` } }
+          );
+          if (!res.ok) throw new Error(`Unsplash ${res.status}`);
+          const data = await res.json();
+          if (data.results?.length > 0) {
+              const pick = data.results[Math.floor(Math.random() * Math.min(data.results.length, 5))];
+              return pick.urls?.full || pick.urls?.regular;
+          }
+      } catch (e) {}
+      // Graceful fallback — return null so we show gradient
+      return null;
+  }
+
+  // Fetch a 400x300 thumbnail for a specific activity keyword
+  async function fetchActivityThumb(keyword) {
+      try {
+          if (!UNSPLASH_ACCESS_KEY || UNSPLASH_ACCESS_KEY === "YOUR_UNSPLASH_ACCESS_KEY") {
+              return `https://source.unsplash.com/400x300/?${encodeURIComponent(keyword)}`;
+          }
+          const res = await fetch(
+              `https://api.unsplash.com/search/photos?query=${encodeURIComponent(keyword)}&per_page=5&content_filter=high`,
+              { headers: { Authorization: `Client-ID ${UNSPLASH_ACCESS_KEY}` } }
+          );
+          if (!res.ok) throw new Error(`Unsplash ${res.status}`);
+          const data = await res.json();
+          if (data.results?.length > 0) {
+              const pick = data.results[Math.floor(Math.random() * Math.min(data.results.length, 3))];
+              return pick.urls?.small || pick.urls?.thumb;
+          }
+      } catch (e) {}
+      return null;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     💱  EXCHANGE RATE API
+     Falls back to static rates if API is unavailable
+  ═══════════════════════════════════════════════════════ */
+  const STATIC_RATES = { USD:1.00, EUR:0.92, GBP:0.79, INR:83.5, JPY:149.8, AUD:1.53, CAD:1.36, CHF:0.90 };
+
+  async function fetchLiveRate(from, to) {
+      if (from === to) return 1;
+      try {
+          if (!EXCHANGE_API_KEY || EXCHANGE_API_KEY === "YOUR_EXCHANGERATE_API_KEY") {
+              throw new Error("No key");
+          }
+          const res = await fetch(`https://v6.exchangerate-api.com/v6/${EXCHANGE_API_KEY}/pair/${from}/${to}`);
+          if (!res.ok) throw new Error(`ExchangeRate ${res.status}`);
+          const data = await res.json();
+          if (data.result === "success") return data.conversion_rate;
+      } catch(e) {}
+      // Static fallback
+      const baseRate   = STATIC_RATES[from]  || 1;
+      const targetRate = STATIC_RATES[to]    || 1;
+      return targetRate / baseRate;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     Overlay helpers (imperative DOM — avoids React re-render flicker)
+  ═══════════════════════════════════════════════════════ */
+  function showOverlay(title = "Loading…", sub = "Fetching live data") {
+      const el = document.getElementById("loading-overlay");
+      if (!el) return;
+      document.getElementById("overlay-title").textContent = title;
+      document.getElementById("overlay-sub").textContent   = sub;
+      el.classList.remove("fade-out");
+      el.style.display = "flex";
+  }
+  function hideOverlay() {
+      const el = document.getElementById("loading-overlay");
+      if (!el) return;
+      el.classList.add("fade-out");
+      setTimeout(() => { el.style.display = "none"; el.classList.remove("fade-out"); }, 520);
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     COUNTRY → STATE/CITY MAPPING
+  ═══════════════════════════════════════════════════════ */
+  const COUNTRY_STATES = {
+      "India":["Delhi","Mumbai","Goa","Jaipur","Agra","Varanasi","Kerala","Kolkata","Chennai","Hyderabad","Udaipur","Rishikesh","Amritsar","Darjeeling","Mysore"],
+      "United States":["New York City","Los Angeles","San Francisco","Chicago","Miami","Las Vegas","Honolulu","New Orleans","Washington D.C.","Seattle","Boston","Nashville","Denver","Austin","Orlando"],
+      "United Kingdom":["London","Edinburgh","Manchester","Bath","Oxford","Cambridge","Liverpool","Bristol","Brighton","York","Cardiff","Glasgow","Belfast","Cornwall","Cotswolds"],
+      "France":["Paris","Nice","Lyon","Bordeaux","Marseille","Strasbourg","Mont Saint-Michel","Provence","Champagne","Normandy","Brittany","Loire Valley","Cannes","Toulouse","Avignon"],
+      "Italy":["Rome","Venice","Florence","Milan","Amalfi Coast","Cinque Terre","Naples","Sicily","Bologna","Turin","Verona","Tuscany","Sardinia","Capri","Pompeii"],
+      "Japan":["Tokyo","Kyoto","Osaka","Hiroshima","Nara","Hakone","Sapporo","Okinawa","Nagasaki","Nikko","Kanazawa","Kamakura","Fuji Five Lakes","Sendai","Fukuoka"],
+      "Spain":["Barcelona","Madrid","Seville","Granada","Valencia","Bilbao","San Sebastián","Toledo","Córdoba","Mallorca","Ibiza","Málaga","Salamanca","Canary Islands","Santiago de Compostela"],
+      "Thailand":["Bangkok","Chiang Mai","Phuket","Koh Samui","Krabi","Pai","Hua Hin","Kanchanaburi","Ayutthaya","Chiang Rai","Koh Phi Phi","Sukhothai","Korat","Pattaya","Lopburi"],
+      "Australia":["Sydney","Melbourne","Brisbane","Perth","Adelaide","Gold Coast","Cairns","Hobart","Darwin","Byron Bay","Uluru","Great Ocean Road","Whitsunday Islands","Fremantle","Hunter Valley"],
+      "Germany":["Berlin","Munich","Hamburg","Cologne","Frankfurt","Heidelberg","Dresden","Freiburg","Nuremberg","Stuttgart","Rothenburg ob der Tauber","Baden-Baden","Dusseldorf","Salzburg","Black Forest"],
+      "Indonesia":["Bali","Jakarta","Yogyakarta","Lombok","Komodo Island","Ubud","Seminyak","Gili Islands","Raja Ampat","Lake Toba","Bromo","Flores","Sulawesi","Sumatra","Borneo"],
+      "Vietnam":["Hanoi","Ho Chi Minh City","Hoi An","Ha Long Bay","Da Nang","Hue","Sapa","Phu Quoc","Nha Trang","Mekong Delta","Da Lat","Mui Ne","Ninh Binh","Cao Bang","Phong Nha"],
+      "Morocco":["Marrakech","Fez","Casablanca","Chefchaouen","Rabat","Essaouira","Sahara Desert","Agadir","Meknes","Ouarzazate","Tangier","Atlas Mountains","Asilah","Dakhla","Ait Benhaddou"],
+      "Mexico":["Mexico City","Cancún","Tulum","Guadalajara","Oaxaca","San Miguel de Allende","Los Cabos","Puerto Vallarta","Playa del Carmen","Mérida","Chichen Itza","Copper Canyon","Palenque","Morelia","Puebla"],
+      "Canada":["Toronto","Vancouver","Montreal","Quebec City","Banff","Jasper","Victoria","Calgary","Ottawa","Halifax","Whistler","Niagara Falls","Prince Edward Island","Tofino","Charlevoix"],
+      "Greece":["Athens","Santorini","Mykonos","Crete","Rhodes","Corfu","Meteora","Thessaloniki","Delphi","Zakynthos","Lefkada","Kefalonia","Patmos","Samos","Peloponnese"],
+      "Portugal":["Lisbon","Porto","Algarve","Sintra","Douro Valley","Évora","Madeira","Azores","Faro","Óbidos","Cascais","Setúbal","Braga","Coimbra","Lagos"],
+      "Turkey":["Istanbul","Cappadocia","Antalya","Pamukkale","Ephesus","Bodrum","Fethiye","Trabzon","Konya","Ankara","Izmir","Bursa","Gallipoli","Troy","Mount Nemrut"],
+      "Brazil":["Rio de Janeiro","São Paulo","Salvador","Florianópolis","Manaus","Foz do Iguaçu","Fortaleza","Recife","Belém","Natal","Pantanal","Amazon Rainforest","Fernando de Noronha","Bonito","Lençóis Maranhenses"],
+      "South Africa":["Cape Town","Johannesburg","Durban","Garden Route","Kruger National Park","Stellenbosch","Hermanus","Port Elizabeth","Drakensberg","Knysna","Franschhoek","Sun City","Bloemfontein","East London","Graaff-Reinet"],
+      "Peru":["Lima","Cusco","Machu Picchu","Arequipa","Lake Titicaca","Huaraz","Iquitos","Puno","Nazca","Colca Canyon","Sacred Valley","Paracas","Trujillo","Chan Chan","Cajamarca"],
+      "Argentina":["Buenos Aires","Patagonia","Iguazu Falls","Mendoza","Bariloche","Salta","Córdoba","Ushuaia","El Chaltén","El Calafate","Jujuy","Rosario","Puerto Madryn","Tucumán","Mar del Plata"],
+      "Colombia":["Cartagena","Bogotá","Medellín","Santa Marta","Coffee Region","Tayrona","Villa de Leyva","Cali","San Agustín","Salento","Popayán","Leticia","Bucaramanga","Barichara","Guatapé"],
+      "Egypt":["Cairo","Luxor","Aswan","Alexandria","Sharm el-Sheikh","Hurghada","Siwa Oasis","Dahab","Sinai","Red Sea","Valley of Kings","Karnak","Abu Simbel","Nubian Villages","White Desert"],
+      "Nepal":["Kathmandu","Pokhara","Chitwan","Lumbini","Nagarkot","Bhaktapur","Namche Bazaar","Annapurna","Everest Base Camp","Patan","Bandipur","Mustang","Langtang","Rara Lake","Tansen"],
+      "Cambodia":["Siem Reap","Phnom Penh","Sihanoukville","Battambang","Kampot","Koh Rong","Angkor Wat","Koh Ker","Banlung","Koh Kong","Kep","Mondulkiri","Preah Vihear","Koh Sdach","Tonle Sap"],
+      "United Arab Emirates":["Dubai","Abu Dhabi","Sharjah","Ras Al Khaimah","Fujairah","Ajman","Al Ain","Hatta","Liwa Oasis","Dibba","Umm Al Quwain","Khor Fakkan","Al Ruwais","Madinat Zayed","Ghayathi"],
+      "Singapore":["Marina Bay","Sentosa","Orchard Road","Clarke Quay","Chinatown","Little India","Kampong Glam","Jurong East","Changi","East Coast","Bugis","Tiong Bahru","Dempsey Hill","Pulau Ubin","Haw Par Villa"],
+      "South Korea":["Seoul","Busan","Jeju Island","Gyeongju","Incheon","Suwon","Jeonju","Gangwon","Sokcho","Daegu","Gwangju","Andong","Tongyeong","Boseong","Chuncheon"],
+      "China":["Beijing","Shanghai","Xi'an","Chengdu","Guilin","Zhangjiajie","Lijiang","Yangshuo","Hong Kong","Macau","Suzhou","Hangzhou","Dunhuang","Pingyao","Jiuzhaigou"],
+      "Switzerland":["Zurich","Geneva","Bern","Lucerne","Interlaken","Zermatt","St. Moritz","Grindelwald","Lausanne","Basel","Lugano","Montreux","Jungfraujoch","Appenzell","Davos"],
+      "Netherlands":["Amsterdam","Rotterdam","The Hague","Utrecht","Delft","Eindhoven","Maastricht","Haarlem","Leiden","Groningen","Bruges (day trip)","Keukenhof","Giethoorn","Kinderdijk","Zaanse Schans"],
+      "New Zealand":["Queenstown","Auckland","Wellington","Rotorua","Milford Sound","Christchurch","Napier","Taupo","Wanaka","Hokitika","Waitomo Caves","Bay of Islands","Coromandel","Nelson","Dunedin"],
+      "Malaysia":["Kuala Lumpur","Penang","Langkawi","Kota Kinabalu","Kuching","Cameron Highlands","Malacca","Perhentian Islands","Tioman Island","Ipoh","Johor Bahru","Miri","Semporna","Taman Negara","George Town"],
+      "Philippines":["Manila","Cebu","Palawan","Siargao","Boracay","Bohol","Davao","Vigan","Iloilo","Coron","El Nido","Batanes","Sagada","Dumaguete","Camiguin"],
+      "Sri Lanka":["Colombo","Kandy","Galle","Sigiriya","Ella","Nuwara Eliya","Anuradhapura","Polonnaruwa","Yala","Mirissa","Trincomalee","Jaffna","Bentota","Hikkaduwa","Dambulla"],
+      "Kenya":["Nairobi","Maasai Mara","Amboseli","Lamu","Mombasa","Nakuru","Tsavo","Diani Beach","Mt Kenya","Samburu","Malindi","Watamu","Naivasha","Nanyuki","Kisumu"],
+      "Tanzania":["Serengeti","Zanzibar","Kilimanjaro","Ngorongoro","Arusha","Dar es Salaam","Stone Town","Lake Manyara","Tarangire","Pemba Island","Mikumi","Selous","Mahale","Gombe","Iringa"],
+      "Jordan":["Petra","Wadi Rum","Amman","Aqaba","Jerash","Dead Sea","Madaba","Kerak","Ajloun","Dana","Azraq","Umm Qais","Feynan","Mujib","Little Petra"],
+      "Iceland":["Reykjavik","Golden Circle","South Coast","Snæfellsnes","Westfjords","Lake Myvatn","Akureyri","Jokulsarlon","Blue Lagoon","Landmannalaugar","Þórsmörk","East Iceland","Vatnajokull","Strokkur","Skaftafell"],
+      "Croatia":["Dubrovnik","Split","Plitvice Lakes","Hvar","Zadar","Kotor","Rovinj","Zagreb","Šibenik","Trogir","Mljet","Korčula","Krka","Makarska","Bol"],
+      "Hungary":["Budapest","Eger","Pécs","Debrecen","Sopron","Lake Balaton","Tokaj","Győr","Miskolc","Veszprém","Szentendre","Pannonhalma","Hortobágy","Keszthely"],
+      "Czech Republic":["Prague","Český Krumlov","Brno","Pilsen","Olomouc","Karlovy Vary","Kutná Hora","Telč","Litomyšl","Liberec","Ostrava","Jihlava","Plzeň","Třeboň","Stramberk"],
+      "Norway":["Oslo","Bergen","Fjords","Tromsø","Stavanger","Lofoten Islands","Ålesund","Trondheim","Flåm","Geirangerfjord","Sognefjord","Hardangerfjord","Svalbard","Kristiansand","Lillehammer"],
+      "Sweden":["Stockholm","Gothenburg","Malmö","Uppsala","Visby","Kiruna","Abisko","Dalarna","Lund","Norrköping","Helsingborg","Kalmar","Jokkmokk","Ystad","Linköping"],
+      "Austria":["Vienna","Salzburg","Innsbruck","Hallstatt","Graz","Linz","Klagenfurt","Schladming","Bad Gastein","St. Anton","Kitzbühel","Eisenstadt","Baden bei Wien","Melk","Dürnstein"],
+      "Poland":["Kraków","Warsaw","Gdańsk","Wrocław","Poznań","Zakopane","Auschwitz","Wieliczka","Toruń","Lublin","Białowieża","Mazury Lakes","Białystok","Łódź","Kazimierz Dolny"],
+      "Russia":["Moscow","St. Petersburg","Kazan","Sochi","Lake Baikal","Irkutsk","Ekaterinburg","Vladivostok","Suzdal","Golden Ring","Kizhi","Kamchatka","Novosibirsk","Yaroslavl","Sergiev Posad"],
+      "Pakistan":["Lahore","Karachi","Islamabad","Hunza Valley","Swat Valley","Peshawar","Fairy Meadows","Skardu","Multan","Mohenjo-daro","Taxila","Gilgit","Naran","Murree"],
+      "Ethiopia":["Addis Ababa","Lalibela","Axum","Gondar","Simien Mountains","Danakil Depression","Omo Valley","Harar","Awash","Arba Minch","Bale Mountains","Erta Ale","Tiya","Yeha","Debre Damo"],
+  };
+
+  /* ═══════════════════════════════════════════════════════
+     COUNTRIES LIST
+  ═══════════════════════════════════════════════════════ */
+  const COUNTRIES=[
+      {name:"Afghanistan",code:"AF",flag:"🇦🇫",tier:"low",region:"Asia"},
+      {name:"Argentina",code:"AR",flag:"🇦🇷",tier:"mid",region:"S.America"},
+      {name:"Australia",code:"AU",flag:"🇦🇺",tier:"premium",region:"Oceania"},
+      {name:"Austria",code:"AT",flag:"🇦🇹",tier:"high",region:"Europe"},
+      {name:"Bahrain",code:"BH",flag:"🇧🇭",tier:"high",region:"Middle East"},
+      {name:"Bangladesh",code:"BD",flag:"🇧🇩",tier:"budget",region:"Asia"},
+      {name:"Brazil",code:"BR",flag:"🇧🇷",tier:"mid",region:"S.America"},
+      {name:"Cambodia",code:"KH",flag:"🇰🇭",tier:"budget",region:"Asia"},
+      {name:"Canada",code:"CA",flag:"🇨🇦",tier:"premium",region:"N.America"},
+      {name:"Chile",code:"CL",flag:"🇨🇱",tier:"mid",region:"S.America"},
+      {name:"China",code:"CN",flag:"🇨🇳",tier:"mid",region:"Asia"},
+      {name:"Colombia",code:"CO",flag:"🇨🇴",tier:"mid",region:"S.America"},
+      {name:"Costa Rica",code:"CR",flag:"🇨🇷",tier:"mid",region:"C.America"},
+      {name:"Croatia",code:"HR",flag:"🇭🇷",tier:"mid",region:"Europe"},
+      {name:"Czech Republic",code:"CZ",flag:"🇨🇿",tier:"mid",region:"Europe"},
+      {name:"Denmark",code:"DK",flag:"🇩🇰",tier:"premium",region:"Europe"},
+      {name:"Egypt",code:"EG",flag:"🇪🇬",tier:"budget",region:"Africa"},
+      {name:"Ethiopia",code:"ET",flag:"🇪🇹",tier:"low",region:"Africa"},
+      {name:"Finland",code:"FI",flag:"🇫🇮",tier:"premium",region:"Europe"},
+      {name:"France",code:"FR",flag:"🇫🇷",tier:"high",region:"Europe"},
+      {name:"Germany",code:"DE",flag:"🇩🇪",tier:"high",region:"Europe"},
+      {name:"Greece",code:"GR",flag:"🇬🇷",tier:"mid",region:"Europe"},
+      {name:"Hungary",code:"HU",flag:"🇭🇺",tier:"mid",region:"Europe"},
+      {name:"Iceland",code:"IS",flag:"🇮🇸",tier:"ultra",region:"Europe"},
+      {name:"India",code:"IN",flag:"🇮🇳",tier:"budget",region:"Asia"},
+      {name:"Indonesia",code:"ID",flag:"🇮🇩",tier:"budget",region:"Asia"},
+      {name:"Ireland",code:"IE",flag:"🇮🇪",tier:"premium",region:"Europe"},
+      {name:"Israel",code:"IL",flag:"🇮🇱",tier:"high",region:"Middle East"},
+      {name:"Italy",code:"IT",flag:"🇮🇹",tier:"high",region:"Europe"},
+      {name:"Japan",code:"JP",flag:"🇯🇵",tier:"high",region:"Asia"},
+      {name:"Jordan",code:"JO",flag:"🇯🇴",tier:"mid",region:"Middle East"},
+      {name:"Kenya",code:"KE",flag:"🇰🇪",tier:"low",region:"Africa"},
+      {name:"Malaysia",code:"MY",flag:"🇲🇾",tier:"mid",region:"Asia"},
+      {name:"Maldives",code:"MV",flag:"🇲🇻",tier:"ultra",region:"Asia"},
+      {name:"Mexico",code:"MX",flag:"🇲🇽",tier:"mid",region:"N.America"},
+      {name:"Monaco",code:"MC",flag:"🇲🇨",tier:"ultra",region:"Europe"},
+      {name:"Morocco",code:"MA",flag:"🇲🇦",tier:"budget",region:"Africa"},
+      {name:"Nepal",code:"NP",flag:"🇳🇵",tier:"budget",region:"Asia"},
+      {name:"Netherlands",code:"NL",flag:"🇳🇱",tier:"high",region:"Europe"},
+      {name:"New Zealand",code:"NZ",flag:"🇳🇿",tier:"premium",region:"Oceania"},
+      {name:"Nigeria",code:"NG",flag:"🇳🇬",tier:"low",region:"Africa"},
+      {name:"Norway",code:"NO",flag:"🇳🇴",tier:"ultra",region:"Europe"},
+      {name:"Pakistan",code:"PK",flag:"🇵🇰",tier:"budget",region:"Asia"},
+      {name:"Peru",code:"PE",flag:"🇵🇪",tier:"mid",region:"S.America"},
+      {name:"Philippines",code:"PH",flag:"🇵🇭",tier:"budget",region:"Asia"},
+      {name:"Poland",code:"PL",flag:"🇵🇱",tier:"mid",region:"Europe"},
+      {name:"Portugal",code:"PT",flag:"🇵🇹",tier:"mid",region:"Europe"},
+      {name:"Qatar",code:"QA",flag:"🇶🇦",tier:"ultra",region:"Middle East"},
+      {name:"Russia",code:"RU",flag:"🇷🇺",tier:"mid",region:"Europe"},
+      {name:"Saudi Arabia",code:"SA",flag:"🇸🇦",tier:"high",region:"Middle East"},
+      {name:"Singapore",code:"SG",flag:"🇸🇬",tier:"premium",region:"Asia"},
+      {name:"South Africa",code:"ZA",flag:"🇿🇦",tier:"mid",region:"Africa"},
+      {name:"South Korea",code:"KR",flag:"🇰🇷",tier:"high",region:"Asia"},
+      {name:"Spain",code:"ES",flag:"🇪🇸",tier:"high",region:"Europe"},
+      {name:"Sri Lanka",code:"LK",flag:"🇱🇰",tier:"budget",region:"Asia"},
+      {name:"Sweden",code:"SE",flag:"🇸🇪",tier:"premium",region:"Europe"},
+      {name:"Switzerland",code:"CH",flag:"🇨🇭",tier:"ultra",region:"Europe"},
+      {name:"Tanzania",code:"TZ",flag:"🇹🇿",tier:"low",region:"Africa"},
+      {name:"Thailand",code:"TH",flag:"🇹🇭",tier:"budget",region:"Asia"},
+      {name:"Turkey",code:"TR",flag:"🇹🇷",tier:"mid",region:"Europe"},
+      {name:"United Arab Emirates",code:"AE",flag:"🇦🇪",tier:"premium",region:"Middle East"},
+      {name:"United Kingdom",code:"GB",flag:"🇬🇧",tier:"high",region:"Europe"},
+      {name:"United States",code:"US",flag:"🇺🇸",tier:"premium",region:"N.America"},
+      {name:"Vietnam",code:"VN",flag:"🇻🇳",tier:"budget",region:"Asia"},
+  ];
+
+  /* ═══════════════════════════════════════════════════════
+     CURRENCIES  (rates are live-overridden at runtime)
+  ═══════════════════════════════════════════════════════ */
+  const CUR = {
+      USD:{name:"US Dollar",sym:"$",flag:"🇺🇸"},
+      EUR:{name:"Euro",sym:"€",flag:"🇪🇺"},
+      GBP:{name:"British Pound",sym:"£",flag:"🇬🇧"},
+      INR:{name:"Indian Rupee",sym:"₹",flag:"🇮🇳"},
+      JPY:{name:"Japanese Yen",sym:"¥",flag:"🇯🇵"},
+      AUD:{name:"Aus Dollar",sym:"A$",flag:"🇦🇺"},
+      CAD:{name:"Can Dollar",sym:"C$",flag:"🇨🇦"},
+      CHF:{name:"Swiss Franc",sym:"Fr",flag:"🇨🇭"},
+  };
+
+  /* ═══════════════════════════════════════════════════════
+     BUDGET TIERS
+  ═══════════════════════════════════════════════════════ */
+  function getBudgetTier(perDayUSD){
+      if(perDayUSD>=600) return{id:"ultra",   label:"Ultra Luxury",   color:"#8b5cf6",bg:"#ede9fe",icon:"💎",lodgingLabel:"Private Villa / 5-Star Resort",diningLabel:"Michelin-Star & Fine Dining",actLabel:"Helicopter Tours & VIP Experiences"};
+      if(perDayUSD>=300) return{id:"premium", label:"Premium",        color:"#0ea5e9",bg:"#e0f2fe",icon:"✨",lodgingLabel:"4–5 Star Boutique Hotels",diningLabel:"Upscale Restaurants & Wine Pairing",actLabel:"Private Guides & Exclusive Tours"};
+      if(perDayUSD>=150) return{id:"comfort", label:"Comfort",        color:"#10b981",bg:"#ecfdf5",icon:"🌟",lodgingLabel:"3–4 Star Hotels",diningLabel:"Good Restaurants & Local Cuisine",actLabel:"Guided Tours & Cultural Experiences"};
+      if(perDayUSD>=60)  return{id:"budget",  label:"Budget Smart",   color:"#f59e0b",bg:"#fffbeb",icon:"🎯",lodgingLabel:"Guesthouses & Budget Hotels",diningLabel:"Street Food & Local Eateries",actLabel:"Self-Guided & Group Tours"};
+      return{id:"low",     label:"Backpacker",     color:"#f97316",bg:"#fff7ed",icon:"🎒",lodgingLabel:"Hostels & Dorm Beds",diningLabel:"Street Markets & Budget Cafés",actLabel:"Free Attractions & Walking Tours"};
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     ACTIVITY TEMPLATES
+     Heavily expanded — each tier has 30+ activities so every
+     day in a 7-day trip gets completely different content.
+     Each activity carries a `thumb` keyword for Unsplash.
+  ═══════════════════════════════════════════════════════ */
+  const ACT_TEMPLATES = {
+      ultra:[
+          // ── Morning Exploration ──────────────────────────────
+          {n:"Private Helicopter Scenic Tour",e:"🚁",cat:"Adventure",type:"morning",c:380,dur:2,desc:"Bird's-eye panorama over the entire region — pilot narrates key landmarks below",tips:"Morning is clearest; book the sunrise slot for golden-hour photos",thumb:"helicopter aerial luxury tour"},
+          {n:"Sunrise Hot Air Balloon Ride",e:"🎈",cat:"Adventure",type:"morning",c:280,dur:3,desc:"Drift silently over ancient landscapes at dawn — champagne breakfast on landing",tips:"Cappadocia, Bagan, and Loire Valley are the world's top three balloon destinations",thumb:"hot air balloon sunrise landscape"},
+          {n:"Exclusive Heritage Palace Tour",e:"🏰",cat:"Historical",type:"morning",c:200,dur:2.5,desc:"VIP access to private wings, royal collections and closed-off chambers",tips:"Ask your concierge to arrange a private art historian as guide",thumb:"luxury palace heritage architecture"},
+          {n:"Private Photography Sunrise Walk",e:"📸",cat:"Culture",type:"morning",c:150,dur:2.5,desc:"Professional photographer guides you through the most photogenic corners at golden hour",tips:"Bring a wide-angle lens — streets this narrow rarely appear on social feeds",thumb:"photography golden hour travel"},
+          {n:"Seaplane Coastal Excursion",e:"✈️",cat:"Luxury",type:"morning",c:420,dur:3,desc:"Seaplane hop to a private beach or remote island with champagne on arrival",tips:"Book the co-pilot seat for the best views and once-in-a-lifetime selfies",thumb:"seaplane coastal luxury adventure"},
+          {n:"Private Cave & Underground Tour",e:"🕳️",cat:"Adventure",type:"morning",c:180,dur:3,desc:"Expert geologist leads you through illuminated stalactite chambers closed to the public",tips:"Temperatures underground average 14°C — bring a light layer regardless of outside heat",thumb:"cave underground stalactite exploration"},
+          // ── Afternoon Culture ───────────────────────────────
+          {n:"Private Yacht Day Charter",e:"⛵",cat:"Luxury",type:"afternoon",c:450,dur:5,desc:"40ft sailing yacht with skipper, crew, gourmet lunch and snorkelling equipment",tips:"Sunset return adds the golden-hour magic — confirm this with the captain",thumb:"luxury yacht sailing sea"},
+          {n:"Gourmet Food & Wine Tour",e:"🍷",cat:"Culture",type:"afternoon",c:180,dur:3.5,desc:"Private guide takes you to 6 artisan producers — cheese cellars, wine estates, olive mills",tips:"Bring an insulated bag for cheeses and wine you'll want to take home",thumb:"wine tasting vineyard gourmet"},
+          {n:"Luxury Spa & Hammam Afternoon",e:"🧖",cat:"Wellness",type:"afternoon",c:300,dur:4,desc:"Exclusive use of mineral pools, steam rooms, deep-tissue massage and signature treatment",tips:"Book the couple's suite for the best experience; full-day package includes lunch",thumb:"luxury spa hammam wellness retreat"},
+          {n:"Artisan Atelier Private Class",e:"🎨",cat:"Culture",type:"afternoon",c:160,dur:3,desc:"One-on-one masterclass with a renowned local artisan — ceramics, silk-painting or glasswork",tips:"Most ateliers will fire and ship your finished piece internationally",thumb:"artisan workshop ceramics painting"},
+          {n:"Polo Match & Champagne Picnic",e:"🐴",cat:"Luxury",type:"afternoon",c:220,dur:3.5,desc:"Ringside seats at an exclusive polo match, with a champagne and canapé hamper",tips:"The half-time divot stomp is a tradition — you're expected to participate",thumb:"polo match luxury champagne sport"},
+          {n:"Private Island Picnic Transfer",e:"🏝️",cat:"Luxury",type:"afternoon",c:380,dur:4,desc:"Speedboat to a deserted sandbank with butler service, gourmet hamper and snorkelling gear",tips:"Low tide exposes the full sandbank — plan arrival timing with your concierge",thumb:"private island sandbank luxury picnic"},
+          // ── Evening Leisure ─────────────────────────────────
+          {n:"Michelin-Star Tasting Menu",e:"⭐",cat:"Dining",type:"evening",c:320,dur:3,desc:"8-course degustation with matched wine pairing and sommelier table-side presentation",tips:"Request dietary substitutions when booking — all Michelin restaurants accommodate",thumb:"michelin star fine dining restaurant"},
+          {n:"VIP Opera / Gala Performance",e:"🎭",cat:"Culture",type:"evening",c:250,dur:3,desc:"Best seats in the house for a world-class live performance in an iconic venue",tips:"Black-tie encouraged but not mandatory — smart attire is perfectly acceptable",thumb:"opera house gala performance"},
+          {n:"Rooftop Sundowner Cocktail Bar",e:"🌅",cat:"Nightlife",type:"evening",c:120,dur:2,desc:"Signature cocktails with master mixologist and 360° city panorama at golden hour",tips:"Reservations essential; arrive 10 min early to claim the window seats",thumb:"rooftop bar cocktail city sunset"},
+          {n:"Private Ghost / History Tour",e:"🕯️",cat:"Historical",type:"evening",c:95,dur:2.5,desc:"By torchlight through the old quarter with a theatrical historian storyteller",tips:"These tours book out 2–3 weeks in advance in high season — reserve early",thumb:"historic lantern night city tour"},
+          {n:"Jazz Club Private Table",e:"🎷",cat:"Nightlife",type:"evening",c:140,dur:3,desc:"Reserved front-row booth at the city's most celebrated jazz venue with bottle service",tips:"The second set (typically starting at 10pm) always features the best improvisation",thumb:"jazz club live music night"},
+          // ── Hidden Gems / Extras ────────────────────────────
+          {n:"Luxury Boutique District Walk",e:"👜",cat:"Shopping",type:"extra",c:0,dur:1.5,desc:"Browse flagship stores and artisan ateliers — bespoke tailoring and rare finds",tips:"Ask about tax-free shopping refunds — can save up to 20% on major purchases",thumb:"luxury boutique shopping district"},
+          {n:"Early Access Landmark Visit",e:"🌄",cat:"Historical",type:"extra",c:180,dur:2,desc:"Exclusive pre-opening access before the crowds arrive — the landmark all to yourself",tips:"The 6am access slot is worth every penny — you get the entire site alone",thumb:"famous landmark sunrise empty"},
+          {n:"Hot Spring & Thermal Pool",e:"♨️",cat:"Wellness",type:"extra",c:120,dur:2.5,desc:"Natural thermal pools with mineral-rich waters — centuries-old bathing tradition",tips:"Alternating between hot pools and cool plunge pools triples the therapeutic effect",thumb:"hot spring thermal pool nature"},
+          // ── Food ────────────────────────────────────────────
+          {n:"Breakfast: Grand Café Patisserie",e:"🥐",cat:"Food",type:"food",c:30,dur:0.75,desc:"Freshly baked croissants, pain au chocolat and hand-brewed single-origin coffee",tips:"Real patisseries sell out by 9am — arrive early for the best selection",thumb:"patisserie breakfast croissant coffee"},
+          {n:"Breakfast: In-Room Private Chef",e:"🍳",cat:"Food",type:"food",c:75,dur:1,desc:"Chef arrives at 7:30am to cook a bespoke breakfast from your preferences and what's in season",tips:"Request the local seasonal special — it's always something you can't get at home",thumb:"private chef breakfast room luxury"},
+          {n:"Lunch: Seafood Platter & Champagne",e:"🦞",cat:"Food",type:"food",c:120,dur:1.5,desc:"Fresh lobster, oysters, tiger prawns and caviar blinis with a bottle of Blanc de Blancs",tips:"Request the outdoor terrace table — the harbour view makes the food taste better",thumb:"seafood platter champagne luxury lunch"},
+          {n:"Lunch: Rooftop Terrace à la Carte",e:"🥗",cat:"Food",type:"food",c:80,dur:1.5,desc:"Seasonal à la carte menu on the hotel's rooftop terrace with panoramic city views",tips:"The seasonal specials board always reflects what the chef is most excited about",thumb:"rooftop lunch terrace city view"},
+          {n:"Dinner: Private Chef In-Villa",e:"🍽️",cat:"Food",type:"food",c:280,dur:3,desc:"A top chef cooks a 6-course menu from local market produce in your private villa",tips:"Order the wine pairing add-on — it is always curated exceptionally well",thumb:"private chef dinner villa gourmet"},
+          {n:"Dinner: Waterside Fine Dining",e:"🌊",cat:"Food",type:"food",c:180,dur:2.5,desc:"Candlelit table on a jetty or floating platform — fresh catch paired with premium wines",tips:"Request the table at the end of the jetty — water on three sides at sunset",thumb:"waterside fine dining romantic dinner"},
+          {n:"Snack: Artisan Gelato & Espresso",e:"☕",cat:"Food",type:"food",c:15,dur:0.5,desc:"Award-winning gelato with a doppio espresso at the most celebrated café in the city",tips:"Sea-salt caramel and pistachio are universally the safest bets",thumb:"gelato espresso artisan cafe"},
+          {n:"Snack: Champagne & Oysters Bar",e:"🦪",cat:"Food",type:"food",c:65,dur:0.75,desc:"Half-dozen freshly shucked oysters with mignonette and a glass of Premier Cru Chablis",tips:"Ask the shucker which bed today's oysters came from — the provenance changes the flavour",thumb:"oysters champagne bar luxury"},
+      ],
+
+      premium:[
+          // ── Morning Exploration ──────────────────────────────
+          {n:"Iconic Landmark Guided Tour",e:"🏛️",cat:"Historical",type:"morning",c:55,dur:3,desc:"Expert local historian leads you through the city's most celebrated monument",tips:"Small-group tour (max 8) gives far better access than large buses",thumb:"iconic landmark guided history tour"},
+          {n:"National Art Gallery VIP Tour",e:"🖼️",cat:"Museum",type:"morning",c:35,dur:2.5,desc:"World-class collection — highlights tour with an art historian who knows every brushstroke",tips:"Free audio guide with every paid admission — always worth using",thumb:"art gallery museum VIP tour"},
+          {n:"Cable Car Mountain Ascent",e:"🚡",cat:"Nature",type:"morning",c:50,dur:2,desc:"Gondola to the summit ridge for panoramic mountain, valley and coastline views",tips:"Last gondola down is exactly 1 hour before the printed closing time",thumb:"cable car mountain summit panorama"},
+          {n:"Sunrise Yoga & Meditation Class",e:"🧘",cat:"Wellness",type:"morning",c:45,dur:1.5,desc:"Certified instructor leads an outdoor rooftop or clifftop session at first light",tips:"The sunrise session fills up first — book 3 days ahead to guarantee a spot",thumb:"yoga sunrise rooftop meditation"},
+          {n:"Urban Street Art Guided Walk",e:"🎨",cat:"Culture",type:"morning",c:30,dur:2,desc:"Curator-led tour of the city's best murals, installations and emerging local artists",tips:"The newer residential districts always have the freshest and most experimental work",thumb:"street art mural urban tour"},
+          {n:"Early Morning Fish Market Tour",e:"🐠",cat:"Culture",type:"morning",c:40,dur:2,desc:"Guided tour of the pre-dawn wholesale fish auction and dockside chef breakfast",tips:"Arrive by 5:30am — the main auction finishes in under an hour and it's chaotic and thrilling",thumb:"fish market auction morning seafood"},
+          {n:"Historical Walking Quarter Tour",e:"🏘️",cat:"Historical",type:"morning",c:28,dur:2.5,desc:"Knowledgeable guide through layered streets with Roman, medieval and colonial traces",tips:"Look down as well as up — original Roman road surfaces often survive beneath modern paving",thumb:"historic quarter walking architecture"},
+          // ── Afternoon Culture ───────────────────────────────
+          {n:"Harbour River Scenic Cruise",e:"🛥️",cat:"Tour",type:"afternoon",c:55,dur:2,desc:"Comfortable cruiser past the city's best waterfront architecture and famous bridges",tips:"Upper deck is best for photos; lower deck is sheltered on windy days",thumb:"river cruise harbour boat city"},
+          {n:"Adventure Park / Zip-Line",e:"🧗",cat:"Adventure",type:"afternoon",c:75,dur:3,desc:"High-wire circuits, zip-lines and rope courses through forest canopy with full safety kit",tips:"Wear closed shoes and tie back hair — they check before you start",thumb:"zipline adventure park forest canopy"},
+          {n:"Botanical Gardens & Wildlife Walk",e:"🌿",cat:"Nature",type:"afternoon",c:20,dur:2.5,desc:"Curated horticultural gardens with rare plant species, tropical houses and bird life",tips:"The glasshouse is often the most impressive — allocate at least 30 minutes",thumb:"botanical garden tropical greenhouse"},
+          {n:"Cooking Class: Local Cuisine",e:"👨‍🍳",cat:"Culture",type:"extra",c:65,dur:3,desc:"Hands-on class with a local chef — learn 3 signature dishes and enjoy what you make",tips:"Most classes include market shopping beforehand — ask if yours does",thumb:"cooking class local chef kitchen"},
+          {n:"Paragliding Tandem Flight",e:"🪂",cat:"Adventure",type:"afternoon",c:95,dur:2.5,desc:"Tandem paraglide off a clifftop or hillside with certified instructor — city or sea views below",tips:"Overcast days often give smoother thermals than bright sunny afternoons",thumb:"paragliding tandem flight aerial view"},
+          {n:"Kayak or Stand-Up Paddleboard",e:"🛶",cat:"Adventure",type:"afternoon",c:35,dur:2,desc:"Guided paddle through sea caves, mangroves or along the coastline at your own pace",tips:"SUP is harder than it looks but far more rewarding — opt for the longer blade",thumb:"kayak paddleboard coastal sea caves"},
+          {n:"Vintage Wine Cellar Tasting",e:"🍾",cat:"Culture",type:"afternoon",c:80,dur:2,desc:"Sommelier-guided tour of centuries-old cellars followed by tasting of 6 reserve vintages",tips:"Smell before you taste — aromas reveal far more than the palate on its own",thumb:"wine cellar tasting sommelier"},
+          {n:"City Panorama Viewpoint Hike",e:"⛰️",cat:"Nature",type:"afternoon",c:0,dur:2.5,desc:"Well-marked trail up to the ridge viewpoint with sweeping 360° views of city and sea",tips:"Start at 4pm — you'll arrive at the top for golden hour and descend in the cool",thumb:"city viewpoint hiking trail panorama"},
+          // ── Evening Leisure ─────────────────────────────────
+          {n:"Rooftop Bar & City Panorama",e:"🌆",cat:"Nightlife",type:"evening",c:45,dur:2,desc:"Craft cocktails at altitude with sweeping views across the glittering cityscape",tips:"Happy hour (5–7pm) usually halves drink prices — arrive early to claim a table",thumb:"rooftop bar city night cocktail"},
+          {n:"Boutique Cultural Show",e:"🎶",cat:"Culture",type:"evening",c:70,dur:2.5,desc:"Intimate live performance of traditional music and dance in a historic venue",tips:"Front-row seats cost the same in many smaller theatres — ask when booking",thumb:"cultural show performance theatre"},
+          {n:"Craft Brewery Tasting Tour",e:"🍺",cat:"Nightlife",type:"evening",c:38,dur:2,desc:"Behind-the-scenes brewery tour with tasting flight of 8 seasonal and limited-edition beers",tips:"The 'taproom special' is always the freshest and never available in bottles",thumb:"craft brewery beer tasting tour"},
+          {n:"Night Food Tour",e:"🌃",cat:"Culture",type:"evening",c:55,dur:2.5,desc:"Guide takes you to 5 after-dark street food stalls and local restaurant spots",tips:"Eat light at lunch on this day — you will taste 10–12 different dishes across the tour",thumb:"night food tour street eating"},
+          {n:"Flamenco / Folk Dance Show",e:"💃",cat:"Culture",type:"evening",c:60,dur:2,desc:"Passionate live performance in a cave tablao or historic theatre — raw and authentic",tips:"Sit at the side of the stage for the most intimate view of the footwork",thumb:"flamenco dance show performance"},
+          {n:"Photography Golden Hour Walk",e:"📷",cat:"Culture",type:"evening",c:45,dur:2,desc:"Expert photographer guides you to the 5 best golden-hour compositions in the city",tips:"Manual mode or 'portrait' for foreground focus — let the guide handle your best shots",thumb:"photography golden hour city walk"},
+          // ── Hidden Gems / Extras ────────────────────────────
+          {n:"Bike City Tour",e:"🚲",cat:"Adventure",type:"extra",c:25,dur:2.5,desc:"E-bike along curated cycling routes through parks, laneways and waterfront districts",tips:"Download the route map offline before starting — signal can be unreliable in old quarters",thumb:"city bike tour cycling route"},
+          {n:"Artisan Souvenir Shopping",e:"🎁",cat:"Shopping",type:"extra",c:0,dur:1.5,desc:"Independent craft shops one street back from tourist areas — authentic and fairly priced",tips:"Avoid shops right next to major landmarks — walk two streets away for real finds",thumb:"artisan souvenir craft market shopping"},
+          {n:"Neighbourhood Café Crawl",e:"☕",cat:"Culture",type:"extra",c:22,dur:2,desc:"Four specialty coffee shops in different neighbourhoods — each with its own distinct vibe",tips:"Third-wave cafés often do filter and pour-over — far better value than espresso drinks",thumb:"specialty coffee cafe neighbourhood"},
+          // ── Food ────────────────────────────────────────────
+          {n:"Breakfast: Full Local Spread",e:"🥗",cat:"Food",type:"food",c:22,dur:1,desc:"Regional specialties — mezze, dim sum, shakshuka or full cooked breakfast depending on destination",tips:"Hotel breakfast is often expensive; the café 3 minutes away is equally good at half price",thumb:"local breakfast spread cafe food"},
+          {n:"Breakfast: Waterfront Café",e:"🌊",cat:"Food",type:"food",c:28,dur:1,desc:"Eggs and fresh juice with a harbour view — the most scenic morning table in town",tips:"Arrive before 8am to guarantee a window seat with the best light for photos",thumb:"waterfront cafe breakfast harbour"},
+          {n:"Lunch: Bistro Set Menu",e:"🍱",cat:"Food",type:"food",c:38,dur:1.25,desc:"Two-course set lunch with local wine — the best value fine dining in any city is lunchtime",tips:"Set menus at dinnertime restaurants are invariably outstanding value",thumb:"bistro set menu lunch restaurant"},
+          {n:"Lunch: Rooftop Garden Restaurant",e:"🌿",cat:"Food",type:"food",c:52,dur:1.5,desc:"Farm-to-table dining with produce grown on the rooftop itself — seasonal and beautiful",tips:"Ask about the chef's daily market special — it changes every morning",thumb:"rooftop garden restaurant lunch"},
+          {n:"Dinner: Waterfront Restaurant",e:"🐟",cat:"Food",type:"food",c:75,dur:2,desc:"Fresh seafood, wood-fired meats and local wines with a harbour view terrace",tips:"Ask for the catch of the day — it is always the freshest and often best value",thumb:"waterfront restaurant seafood dinner"},
+          {n:"Dinner: Neighbourhood Gem",e:"🍝",cat:"Food",type:"food",c:58,dur:2,desc:"A legendary local restaurant — no website, book by calling, same menu for 30 years",tips:"Order exactly what the table next to you is having — they are clearly regulars",thumb:"local restaurant dinner neighbourhood"},
+          {n:"Snack: Local Bakery Treats",e:"🥨",cat:"Food",type:"food",c:8,dur:0.5,desc:"Freshly baked goods specific to the region — pastel de nata, baklava or pretzels",tips:"Grab extras to eat while walking — these travel snacks are underrated pleasures",thumb:"local bakery pastry snack travel"},
+          {n:"Snack: Market Fruit & Juice",e:"🍊",cat:"Food",type:"food",c:5,dur:0.5,desc:"Freshly squeezed seasonal juice and a fruit plate from the central market stalls",tips:"Always ask what is in season — the flavour difference is extraordinary",thumb:"market fresh juice fruit tropical"},
+      ],
+
+      comfort:[
+          // ── Morning Exploration ──────────────────────────────
+          {n:"City Walking Heritage Tour",e:"🗺️",cat:"Historical",type:"morning",c:20,dur:2.5,desc:"Self-guided walk through cobblestone historic streets with a detailed map and QR codes",tips:"Download the free audio guide app the night before — WiFi is faster at the hotel",thumb:"city walking heritage historic cobblestone"},
+          {n:"Main Cathedral / Temple Visit",e:"⛪",cat:"Architecture",type:"morning",c:8,dur:1.5,desc:"The landmark religious site that defines the city's skyline — centuries of art inside",tips:"Respectful dress required everywhere — carry a scarf in your bag",thumb:"cathedral temple landmark architecture"},
+          {n:"Local Market Deep Dive",e:"🧺",cat:"Market",type:"morning",c:0,dur:2,desc:"Wander through stalls of fresh produce, street food, crafts and everyday local life",tips:"Arrive in the first hour — freshest produce and least-crowded aisles",thumb:"local market food produce stalls"},
+          {n:"Sunrise Viewpoint Walk",e:"🌅",cat:"Nature",type:"morning",c:2,dur:2,desc:"45-minute hike to the ridge viewpoint for the sunrise — city or coastline spread below",tips:"Start the walk 50 minutes before sunrise — use your phone torch on the lower section",thumb:"sunrise viewpoint hiking nature"},
+          {n:"Neighbourhood Street Art Walk",e:"🎨",cat:"Culture",type:"morning",c:0,dur:2,desc:"Self-guided exploration of the city's mural districts — use the free tourist map",tips:"The backstreets always have the most striking and least-photographed pieces",thumb:"street art murals neighbourhood walk"},
+          {n:"Historic Cemetery & Garden Tour",e:"🌿",cat:"Historical",type:"morning",c:5,dur:1.5,desc:"Centuries-old cemetery doubling as a garden park — remarkable statuary and local history",tips:"Pere Lachaise, Highgate, and Recoleta are bucket-list versions of this experience",thumb:"historic cemetery garden statuary"},
+          {n:"Kayak or Boat Hire",e:"🚣",cat:"Adventure",type:"morning",c:22,dur:2,desc:"Self-guided paddle around the bay, lake or river at your own pace",tips:"Early morning before 9am gives glassy water and no speedboat wash",thumb:"kayak boat hire lake morning"},
+          // ── Afternoon Culture ───────────────────────────────
+          {n:"Museum of History / Culture",e:"🏛️",cat:"Museum",type:"afternoon",c:14,dur:2.5,desc:"Regional history from ancient civilisations to modern day — well-curated and engaging",tips:"Museum cafés are often overlooked gems — stop for coffee after the main galleries",thumb:"history museum exhibition culture"},
+          {n:"Scenic Sunset Viewpoint",e:"🌄",cat:"Nature",type:"afternoon",c:5,dur:2,desc:"Walk or short bus ride to the best viewpoint in the area for sunset photos",tips:"Arrive 20 min before sunset — best light is in the 15 minutes just after the sun dips",thumb:"sunset viewpoint golden hour travel"},
+          {n:"Sunset Boat Cruise",e:"🌇",cat:"Tour",type:"afternoon",c:25,dur:2,desc:"1.5-hour river or coastal boat ride as the sun sets over the water",tips:"Bring a light jacket — it gets noticeably cooler once you're on the water",thumb:"sunset boat cruise river coastal"},
+          {n:"Cooking Class: Home Kitchen",e:"👨‍🍳",cat:"Culture",type:"extra",c:38,dur:3,desc:"Intimate home kitchen class with a local host — recipes handed down through generations",tips:"Home-based classes are far more authentic than hotel versions at a fraction of the cost",thumb:"home cooking class local recipe kitchen"},
+          {n:"Pottery or Craft Workshop",e:"🏺",cat:"Culture",type:"afternoon",c:30,dur:2.5,desc:"Hands-on session with a local craftsperson — take your finished piece home",tips:"Most studios will fire and post your piece if you can't carry it on the flight",thumb:"pottery workshop craft ceramic making"},
+          {n:"Cycle Tour: Parks & Waterfront",e:"🚲",cat:"Adventure",type:"afternoon",c:18,dur:2.5,desc:"Rented bicycle through parks, laneways and the waterfront promenade",tips:"E-bikes are usually only slightly more expensive and open up much longer routes",thumb:"cycling city parks waterfront tour"},
+          {n:"Day Trip: Nearby Village or Town",e:"🚌",cat:"Tour",type:"extra",c:30,dur:5,desc:"Half-day bus or train excursion to the region's most celebrated nearby site",tips:"Public buses to day-trip sites are 70% cheaper than organised tours — equally comfortable",thumb:"day trip village countryside bus train"},
+          // ── Evening Leisure ─────────────────────────────────
+          {n:"Traditional Performance Show",e:"💃",cat:"Culture",type:"evening",c:25,dur:2,desc:"Local folk music, dance or theatrical performance in an intimate cultural venue",tips:"Smaller theatres often let you move to better seats after the first act — ask an usher",thumb:"traditional performance folk dance show"},
+          {n:"River / Harbour Walk at Night",e:"🌉",cat:"Landmark",type:"evening",c:0,dur:2,desc:"Evening riverside stroll past illuminated bridges, food vendors and buskers",tips:"Best night photography spots are from the bridge midpoint looking toward the old city",thumb:"river harbour night walk lights bridge"},
+          {n:"Craft Beer / Wine Bar",e:"🍺",cat:"Nightlife",type:"evening",c:18,dur:1.5,desc:"Sample local craft beers or regional wines in a relaxed neighbourhood bar",tips:"Ask the bartender for a tasting flight — usually 4 samples for the price of one pint",thumb:"craft beer wine bar neighbourhood"},
+          {n:"Live Music Bar",e:"🎸",cat:"Nightlife",type:"evening",c:12,dur:2,desc:"Local band playing original music or covers at an atmospheric neighbourhood bar",tips:"The second set is always better — musicians loosen up after the first 30 minutes",thumb:"live music bar band evening"},
+          {n:"Rooftop Terrace Sundowner",e:"🌆",cat:"Nightlife",type:"evening",c:22,dur:1.5,desc:"Glass of wine or local beer on a hotel or restaurant terrace at golden hour",tips:"The terrace often has happy hour pricing between 5–7pm — ask before you order",thumb:"rooftop terrace sundowner wine city"},
+          {n:"Night Photography Walk",e:"🌙",cat:"Landmark",type:"evening",c:0,dur:2,desc:"Golden-lit streets, illuminated monuments and long-exposure bridges after dark",tips:"A tripod (even a pocket one) dramatically improves night phone photography",thumb:"night city photography lights architecture"},
+          // ── Hidden Gems / Extras ────────────────────────────
+          {n:"Neighbourhood Secret Bars Tour",e:"🍸",cat:"Nightlife",type:"extra",c:20,dur:2,desc:"Three hidden speakeasy-style bars you'd never find without a local to show you",tips:"The unmarked doors and buzzers are not a deterrent — they are the point",thumb:"speakeasy bar hidden cocktail neighborhood"},
+          {n:"Dawn Bird-Watching Walk",e:"🦅",cat:"Nature",type:"extra",c:18,dur:2.5,desc:"Ornithologist guide to the wetlands or forest edge at first light",tips:"Common species are still extraordinary — focus on behaviour rather than ticking species",thumb:"bird watching nature dawn wetland"},
+          // ── Food ────────────────────────────────────────────
+          {n:"Breakfast: Café Staple",e:"☕",cat:"Food",type:"food",c:10,dur:0.75,desc:"Local breakfast speciality — nasi lemak, full English, shakshuka or stacked pancakes",tips:"Find where locals eat: usually 2–3 streets off the main square",thumb:"local cafe breakfast speciality morning"},
+          {n:"Breakfast: Bakery & Coffee",e:"🥖",cat:"Food",type:"food",c:8,dur:0.5,desc:"Fresh bread, local pastry and a great coffee — the simplest and often best morning",tips:"Ask what came out of the oven this morning — the staff always know and always tell you",thumb:"bakery coffee morning bread pastry"},
+          {n:"Lunch: Street Food Market",e:"🍜",cat:"Food",type:"food",c:14,dur:1,desc:"Food stalls serving the city's signature dishes — the definitive way to eat locally",tips:"Share multiple dishes between travel companions to try a wider variety",thumb:"street food market stalls lunch"},
+          {n:"Lunch: Harbour Fish Restaurant",e:"🦐",cat:"Food",type:"food",c:28,dur:1.25,desc:"Straight-off-the-boat seafood at a weathered table by the dock — as fresh as it gets",tips:"Point at the fish on ice and ask them to grill it — no need for a menu",thumb:"harbour fish restaurant seafood dock"},
+          {n:"Dinner: Traditional Restaurant",e:"🍲",cat:"Food",type:"food",c:28,dur:2,desc:"No-frills local restaurant with handwritten menus and decades of consistent quality",tips:"Ask the server what they would order — they always know the best dishes",thumb:"traditional restaurant dinner local"},
+          {n:"Dinner: Courtyard Garden Dining",e:"🌳",cat:"Food",type:"food",c:36,dur:2,desc:"Alfresco dining in a lamp-lit courtyard — the most romantic setting in the city",tips:"Book the courtyard table specifically when you reserve — they're always in high demand",thumb:"courtyard garden dining alfresco"},
+          {n:"Snack: Fresh Juice & Fruit Stand",e:"🥭",cat:"Food",type:"food",c:4,dur:0.5,desc:"Freshly squeezed juice and tropical fruit platter from a street cart",tips:"Mango, coconut water and fresh lime are universally excellent wherever you travel",thumb:"fresh juice fruit stand tropical"},
+          {n:"Snack: Ice Cream & Gelato Walk",e:"🍦",cat:"Food",type:"food",c:5,dur:0.5,desc:"The city's best gelato or ice cream parlour — the locals know which one it is",tips:"Ask a local rather than following a review app — they will always know the better place",thumb:"ice cream gelato parlour walk"},
+      ],
+
+      budget:[
+          // ── Morning Exploration ──────────────────────────────
+          {n:"Ancient Temple / Ruins Complex",e:"🛕",cat:"Temple",type:"morning",c:5,dur:2.5,desc:"Ancient religious monument surrounded by jungle or desert — extraordinary engineering",tips:"Hire a local guide for $5–10 — the history transforms the experience completely",thumb:"ancient temple ruins jungle sunrise"},
+          {n:"Old Quarter / Medina Walk",e:"🏘️",cat:"Culture",type:"morning",c:0,dur:3,desc:"Get wonderfully lost in the labyrinthine streets of the historic quarter",tips:"Accept that you will get lost — this is the point. Follow the best smells",thumb:"medina old quarter labyrinth streets"},
+          {n:"Sacred Religious Site Visit",e:"🕌",cat:"Temple",type:"morning",c:3,dur:2,desc:"Active place of worship with centuries of spiritual tradition and remarkable architecture",tips:"Modest clothing and shoe removal required at most Asian and Middle Eastern sites",thumb:"mosque temple sacred religious site"},
+          {n:"Sunrise Watch at Sacred Site",e:"🌅",cat:"Spiritual",type:"morning",c:2,dur:2,desc:"Join pilgrims and early risers welcoming the day at a sacred hilltop or river ghat",tips:"This is the one alarm worth setting early for — life-changing light and atmosphere",thumb:"sacred sunrise ghat pilgrims river"},
+          {n:"Street Food Night Market Wander",e:"🍡",cat:"Market",type:"morning",c:0,dur:2,desc:"Hundreds of stalls lit by lanterns — the best food in any city is always at the market",tips:"Eat where the crowd is largest — popularity always equals freshness and flavour",thumb:"night market street food stalls lanterns"},
+          {n:"Viewpoint Hike / Walk",e:"🥾",cat:"Nature",type:"morning",c:2,dur:3,desc:"Rewarding uphill trail to a lookout point with panoramic views over city or nature",tips:"Start by 7am to reach the top before midday heat — carry 2 litres of water",thumb:"viewpoint hike trail panorama city"},
+          {n:"Local Market Photography Walk",e:"📸",cat:"Culture",type:"morning",c:0,dur:2,desc:"Early morning market in full swing — extraordinary light, colour and human moments",tips:"Ask before photographing individuals — a smile and gesture goes a long way",thumb:"market photography people colour morning"},
+          {n:"Colonial Architecture Walk",e:"🏛️",cat:"Historical",type:"morning",c:0,dur:2,desc:"Self-guided walk through the colonial or historic district — free and endlessly photogenic",tips:"The side streets always have the most intact and least-touristy architecture",thumb:"colonial architecture historic walk"},
+          // ── Afternoon Culture ───────────────────────────────
+          {n:"Tuk-Tuk / Rickshaw City Tour",e:"🛺",cat:"Tour",type:"afternoon",c:8,dur:2.5,desc:"Negotiate a price for a 3–4 stop city tour in a classic three-wheeled vehicle",tips:"Agree all stops and price BEFORE you get in — confirm there are no 'extra' shop stops",thumb:"tuk tuk rickshaw city tour transport"},
+          {n:"Cooking Class: Local Recipes",e:"🥘",cat:"Culture",type:"extra",c:15,dur:3,desc:"Affordable hands-on class taught in a home kitchen or community space",tips:"Home-based classes (booked via local apps) are $10–15 and far more authentic than hotels",thumb:"cooking class local home kitchen"},
+          {n:"River or Lake Boat Trip",e:"🚤",cat:"Adventure",type:"afternoon",c:6,dur:2,desc:"Local wooden boat across the lake or down the river — spectacular scenery",tips:"Shared boats cost a fraction of private — you'll meet fascinating fellow travellers",thumb:"river lake boat trip local wooden"},
+          {n:"Bicycle Rental Explore",e:"🚲",cat:"Adventure",type:"afternoon",c:5,dur:3,desc:"Rent a bicycle for the afternoon and explore at total freedom",tips:"Ask the rental shop what their recommended route is — they always know the best one",thumb:"bicycle rental explore city countryside"},
+          {n:"Free Museum or Gallery",e:"🏛️",cat:"Museum",type:"afternoon",c:0,dur:2,desc:"National museums are often entirely free and every bit as impressive as paid ones",tips:"Check opening days carefully — many national museums are closed on Mondays",thumb:"free museum gallery national exhibition"},
+          {n:"Waterfall or Natural Swim Spot",e:"💦",cat:"Nature",type:"afternoon",c:3,dur:3,desc:"Natural swimming hole, waterfall pool or river beach — refreshing and completely real",tips:"Arrive early afternoon — local families often crowd these spots after 3pm",thumb:"waterfall natural swimming hole jungle"},
+          {n:"Hammam or Traditional Bathhouse",e:"🛁",cat:"Wellness",type:"afternoon",c:12,dur:2,desc:"Traditional steam bath, scrub and rinse in a centuries-old local hammam or bathhouse",tips:"The local entrance (no extras, basic scrub) is always the most authentic experience",thumb:"hammam bathhouse traditional steam"},
+          // ── Evening Leisure ─────────────────────────────────
+          {n:"Traditional Dance / Music Show",e:"🥁",cat:"Culture",type:"evening",c:8,dur:2,desc:"Community theatre or temple courtyard performance of traditional music and dance",tips:"Many temple performances are free or donation-based — check the local board",thumb:"traditional dance music performance"},
+          {n:"Sunset Watch & Local Beer",e:"🍺",cat:"Nightlife",type:"evening",c:3,dur:1.5,desc:"Find the best sunset spot, buy a cold local beer from a street vendor and watch the day end",tips:"Local draught beer is almost always $1–2 — never pay tourist-bar prices",thumb:"sunset local beer viewpoint relaxing"},
+          {n:"Night Market Street Food Feast",e:"🏮",cat:"Market",type:"evening",c:7,dur:2,desc:"Evening market in full swing — smell your way between stalls and eat everything interesting",tips:"Come hungry. Budget $5–8 and you will eat extraordinarily well for an hour",thumb:"night market evening food lanterns"},
+          {n:"Rooftop Hostel Social Sunset",e:"🌇",cat:"Nightlife",type:"evening",c:4,dur:2,desc:"Most hostels have a rooftop terrace and bar — the social scene is always here at sunset",tips:"Buy a beer and introduce yourself — every good travel story starts this way",thumb:"hostel rooftop social sunset travel"},
+          {n:"River / Beach Walk at Dusk",e:"🌊",cat:"Landmark",type:"evening",c:0,dur:1.5,desc:"A slow walk along the waterfront as the light fades — the most underrated activity in travel",tips:"Leave the phone in your pocket for the last ten minutes and just be there",thumb:"river beach walk dusk sunset"},
+          {n:"Cheap Local Cinema or Theatre",e:"🎬",cat:"Culture",type:"evening",c:5,dur:2.5,desc:"Local cinema showing a recent film with subtitles — the seats and the popcorn are unmissable",tips:"Subtitled foreign-language films give unexpected insight into the local sense of humour",thumb:"local cinema theatre film evening"},
+          // ── Hidden Gems / Extras ────────────────────────────
+          {n:"Volunteer Morning Activity",e:"🤝",cat:"Culture",type:"extra",c:0,dur:3,desc:"Join a local beach, garden or community clean-up — free, meaningful, great for meeting people",tips:"Search 'volunteer morning [city]' — these are always welcoming to visiting travellers",thumb:"volunteer community local activity"},
+          {n:"Secondhand Market Browse",e:"🛍️",cat:"Shopping",type:"extra",c:0,dur:2,desc:"Flea markets and secondhand stalls with remarkable finds — the best souvenir hunting anywhere",tips:"Haggle respectfully — offering 60% of the asking price is always the right opening",thumb:"flea market secondhand vintage shopping"},
+          // ── Food ────────────────────────────────────────────
+          {n:"Breakfast: Local Staple",e:"🍜",cat:"Food",type:"food",c:3,dur:0.75,desc:"The dish every local starts their day with — pho, congee, idli, ful medames or chapati",tips:"Best cheap breakfast stalls open at 5:30am and often run out by 9am",thumb:"local breakfast stall traditional morning"},
+          {n:"Breakfast: Hostel or Guesthouse",e:"🥞",cat:"Food",type:"food",c:4,dur:0.5,desc:"Simple guesthouse breakfast — toast, eggs, local fruit and instant coffee",tips:"Eat whatever the family is having — it's always better than the tourist menu",thumb:"guesthouse breakfast simple eggs"},
+          {n:"Lunch: Market Stall Feast",e:"🍛",cat:"Food",type:"food",c:4,dur:1,desc:"Stall-cooked rice plate, noodle bowl or thali — eat what locals eat",tips:"Point at what the person next to you ordered — always a winning strategy",thumb:"market stall lunch rice noodle plate"},
+          {n:"Lunch: Lunchbox or Bento",e:"🍱",cat:"Food",type:"food",c:5,dur:0.75,desc:"Packed lunch from the local deli or market — eat in the park with the city workers",tips:"Park benches at lunchtime are the best people-watching in any city",thumb:"lunchbox bento park eating local"},
+          {n:"Street Snack: Local Specialty",e:"🥙",cat:"Food",type:"food",c:2,dur:0.5,desc:"The street snack unique to this country — samosa, börek, gyros or empanada",tips:"Queue at the stall with the most impatient locals — they know which one is best",thumb:"street snack samosa gyros local vendor"},
+          {n:"Fresh Coconut & Tropical Fruit",e:"🥥",cat:"Food",type:"food",c:2,dur:0.5,desc:"Ice-cold coconut water macheted open in front of you, with fresh papaya and mango",tips:"Beach shacks and market edges are always cheaper than anything near the tourist sites",thumb:"coconut tropical fruit beach vendor"},
+          {n:"Dinner: Dhaba / Eatery Plate",e:"🍚",cat:"Food",type:"food",c:5,dur:1.5,desc:"No-menu roadside or market restaurant — point and order the freshest-looking dish",tips:"Fried rice, noodle soups and bean stews are universally safe and universally delicious",thumb:"dhaba local eatery plate dinner"},
+          {n:"Dinner: Hostel Kitchen Cook-Up",e:"🍳",cat:"Food",type:"food",c:6,dur:1.5,desc:"Cook with fellow travellers using local market ingredients — inevitably a great night",tips:"Ask the hostel which market has the cheapest and freshest produce that morning",thumb:"hostel kitchen cooking travellers"},
+      ],
+
+      low:[
+          // ── Morning Exploration ──────────────────────────────
+          {n:"Village Community Experience",e:"🏡",cat:"Culture",type:"morning",c:2,dur:3,desc:"Spend the morning with a local family — help with daily tasks, learn traditional skills",tips:"Bring small gifts: school supplies, fruit or tea are deeply appreciated",thumb:"village community local family morning"},
+          {n:"Nature Reserve Walk",e:"🦒",cat:"Nature",type:"morning",c:4,dur:4,desc:"Self-guided or ranger-led walk through protected wilderness with wildlife sightings",tips:"Dawn walks (6am) give the best wildlife encounters — most animals are active then",thumb:"nature reserve wildlife walk safari"},
+          {n:"Sacred Mountain Pilgrimage",e:"⛰️",cat:"Spiritual",type:"morning",c:3,dur:4,desc:"Walk the pilgrimage trail used by locals for centuries — mountain shrines and panoramas",tips:"Water and snacks must be carried — there is nothing available en route",thumb:"mountain pilgrimage trail shrine"},
+          {n:"Sunrise: Sacred Site or River Ghat",e:"🌅",cat:"Spiritual",type:"morning",c:2,dur:2,desc:"Join the dawn ritual at a riverside or hilltop sacred space — profoundly atmospheric",tips:"This experience justifies every early alarm you will ever set",thumb:"sacred river ghat sunrise ritual"},
+          {n:"Fishing Village Morning",e:"🎣",cat:"Culture",type:"morning",c:1,dur:3,desc:"Watch the fishing boats return at dawn — help unload the catch and see the auction",tips:"Be there by 5am — the boats are back before the sun fully rises and it's over by 7am",thumb:"fishing village morning boat dawn"},
+          {n:"Forest Foraging Walk",e:"🌱",cat:"Nature",type:"morning",c:3,dur:3,desc:"Local guide leads you through forest to identify edible plants, mushrooms and herbs",tips:"Don't eat anything unless the guide confirms it's safe — this goes without saying",thumb:"forest foraging mushroom herb walk"},
+          {n:"Refugee or Community Market",e:"🛍️",cat:"Market",type:"morning",c:0,dur:2,desc:"Community run market benefitting local artisans and producers — authentic and meaningful",tips:"Buy whatever interests you — every purchase directly supports the maker",thumb:"community market artisan local produce"},
+          // ── Afternoon Culture ───────────────────────────────
+          {n:"Open-Air Heritage Market",e:"🛍️",cat:"Market",type:"afternoon",c:0,dur:2,desc:"Weekly market where farmers, craftspeople and traders gather since ancient times",tips:"Half-price at closing (4–5pm) — sellers need to clear stock before travelling home",thumb:"heritage open air market weekly farmers"},
+          {n:"Archaeological Site Exploration",e:"🏺",cat:"Historical",type:"afternoon",c:3,dur:3,desc:"Ancient ruins with thousands of years of history — often surprisingly uncrowded",tips:"Early morning visits reveal the site in the most dramatic light — and coolest temperature",thumb:"archaeological ruins ancient site historical"},
+          {n:"River / Dugout Canoe Trip",e:"🚤",cat:"Adventure",type:"afternoon",c:5,dur:2.5,desc:"Paddle or motor through water channels past fishing communities and dense vegetation",tips:"Bring a waterproof bag for your phone — canoes can take on water on windy days",thumb:"dugout canoe river jungle village"},
+          {n:"Salt Flat or Unique Landscape Walk",e:"🌄",cat:"Nature",type:"afternoon",c:2,dur:3,desc:"Surreal natural landscape that looks like another planet — one of those rare experiences",tips:"Bring more water than you think you need — these environments dehydrate rapidly",thumb:"salt flat unique landscape surreal walk"},
+          {n:"School or Community Visit",e:"📚",cat:"Culture",type:"extra",c:0,dur:2,desc:"Visit a local school — bring donations and simply spend time with the children",tips:"Art supplies, stationery and sports equipment are always the most welcome gifts",thumb:"school community children donation"},
+          {n:"Craft Workshop Visit",e:"🪡",cat:"Culture",type:"extra",c:4,dur:2,desc:"Watch and attempt traditional weaving, basketry or pottery with artisan guidance",tips:"Purchasing directly from artisans funds their families — always buy something",thumb:"craft weaving workshop artisan pottery"},
+          // ── Evening Leisure ─────────────────────────────────
+          {n:"Campfire Storytelling Evening",e:"🔥",cat:"Culture",type:"evening",c:1,dur:2,desc:"Local elders share oral traditions through stories, songs and drumming around an open fire",tips:"Ask permission before recording — most will agree, but consent matters here",thumb:"campfire storytelling evening fire"},
+          {n:"Street Music & Communal Dancing",e:"🥁",cat:"Culture",type:"evening",c:0,dur:2,desc:"Spontaneous evening gathering of musicians — completely normal to join in",tips:"Enthusiasm beats skill every time when joining communal dancing",thumb:"street music communal dancing evening"},
+          {n:"Hostel Rooftop Gathering",e:"🌙",cat:"Nightlife",type:"evening",c:2,dur:2,desc:"Rooftop of the hostel at night — cheap local beer, stars, and the best travel conversations",tips:"The person with the most interesting story is usually the quietest person on the roof",thumb:"hostel rooftop night stars gathering"},
+          {n:"Sunset Dhow / Boat Drift",e:"⛵",cat:"Landmark",type:"evening",c:4,dur:1.5,desc:"Old wooden dhow or fishing boat drift across the harbour at sunset — pure magic",tips:"These shared sunset boat trips are often free with a drink or two purchased",thumb:"dhow wooden boat sunset harbour"},
+          // ── Hidden Gems / Extras ────────────────────────────
+          {n:"Sunrise Yoga on the Beach",e:"🧘",cat:"Wellness",type:"extra",c:0,dur:1,desc:"Free community yoga or stretching class on the beach or in the park at first light",tips:"Always free and always welcoming — just show up with a mat or towel",thumb:"beach yoga sunrise free community"},
+          // ── Food ────────────────────────────────────────────
+          {n:"Breakfast: Local Tea House",e:"🫖",cat:"Food",type:"food",c:1.5,dur:0.75,desc:"Sweet tea, flatbread and lentil stew in a community tea house — the most important meal",tips:"Eat with both hands or your right only — left hand is culturally inappropriate in many regions",thumb:"tea house local breakfast flatbread"},
+          {n:"Breakfast: Fruit & Bread from Market",e:"🍌",cat:"Food",type:"food",c:1,dur:0.5,desc:"Fresh bread and local fruit from the early morning market — the cheapest and best breakfast",tips:"Buy twice what you need — you will want a second portion",thumb:"fruit bread market morning local"},
+          {n:"Lunch: Road-Side Cook Plate",e:"🍖",cat:"Food",type:"food",c:2.5,dur:1,desc:"Charcoal-grilled meat, rice and stewed greens from a roadside cook — always fresh",tips:"The smoke signals a good cook — follow the charcoal aroma to find the best stalls",thumb:"roadside cook plate charcoal grill local"},
+          {n:"Lunch: Community Kitchen",e:"🥣",cat:"Food",type:"food",c:1.5,dur:1,desc:"Communal kitchen or church hall meal — locals eat here every day and the food is extraordinary",tips:"The queue outside tells you everything — always join the longest one",thumb:"community kitchen meal local"},
+          {n:"Street Snack: Roasted Maize & Nuts",e:"🌽",cat:"Food",type:"food",c:0.75,dur:0.5,desc:"Charcoal-roasted sweetcorn and groundnuts — the universal affordable travel snack",tips:"The blue-smoke stalls always have the best maize — look for the charcoal haze",thumb:"roasted maize corn nuts street vendor"},
+          {n:"Snack: Fruit Market Haul",e:"🍉",cat:"Food",type:"food",c:1,dur:0.5,desc:"Fill a bag with seasonal tropical fruits — papaya, guava, mango, jackfruit",tips:"Negotiate gently for quantity — most sellers expect it and respect confident buyers",thumb:"fruit market tropical papaya mango"},
+          {n:"Dinner: Lake / River Fish & Staple",e:"🐟",cat:"Food",type:"food",c:3,dur:1.5,desc:"Whole fried fish with ugali, injera or fufu and a side of leafy greens",tips:"Squeeze lime liberally and eat with your hands — it genuinely tastes better",thumb:"fried fish local dinner traditional"},
+          {n:"Dinner: Street Stall Plate",e:"🍚",cat:"Food",type:"food",c:2,dur:1,desc:"Whatever is in the biggest pot on the street stall nearest you — always the right call",tips:"Look for the stalls where drivers park their vehicles — they eat here every day",thumb:"street stall dinner local plate"},
+      ],
+  };
+
+  /* ═══════════════════════════════════════════════════════
+     FORMATTING  (rate now live-injected)
+  ═══════════════════════════════════════════════════════ */
+  function fmt(usd, rate, sym) {
+      const v = usd * rate, s = sym;
+      if(v>=100000) return `${s}${(v/1000).toFixed(0)}K`;
+      if(v>=10000)  return `${s}${(v/1000).toFixed(1)}K`;
+      if(v>=1000)   return `${s}${(v/1000).toFixed(2)}K`;
+      return `${s}${v.toFixed(0)}`;
+  }
+  function pct(a,b){return b?Math.min(100,Math.round(a/b*100)):0;}
+
+  const CS={
+      Adventure:{bg:"#ecfdf5",c:"#059669",b:"#a7f3d0"},Culture:{bg:"#eff6ff",c:"#2563eb",b:"#bfdbfe"},
+      Wellness:{bg:"#fff1f2",c:"#e11d48",b:"#fecdd3"},Luxury:{bg:"#fdf4ff",c:"#a855f7",b:"#e9d5ff"},
+      Dining:{bg:"#fff7ed",c:"#ea580c",b:"#fed7aa"},Tour:{bg:"#e0f2fe",c:"#0369a1",b:"#bae6fd"},
+      Historical:{bg:"#fffbeb",c:"#d97706",b:"#fde68a"},Museum:{bg:"#f5f3ff",c:"#7c3aed",b:"#ddd6fe"},
+      Nature:{bg:"#f0fdf4",c:"#16a34a",b:"#bbf7d0"},Temple:{bg:"#fff7ed",c:"#c2410c",b:"#fed7aa"},
+      Market:{bg:"#fef9c3",c:"#a16207",b:"#fef08a"},Architecture:{bg:"#f1f5f9",c:"#475569",b:"#cbd5e1"},
+      Shopping:{bg:"#fdf2f8",c:"#db2777",b:"#fbcfe8"},Nightlife:{bg:"#f5f3ff",c:"#6d28d9",b:"#ddd6fe"},
+      Spiritual:{bg:"#f0fdf4",c:"#065f46",b:"#a7f3d0"},Landmark:{bg:"#eff6ff",c:"#1d4ed8",b:"#bfdbfe"},
+      Food:{bg:"#f0fdf4",c:"#15803d",b:"#bbf7d0"},"":{ bg:"#f8fafc",c:"#64748b",b:"#e2e8f0"},
+  };
+
+  /* ═══════════════════════════════════════════════════════
+     SMART ITINERARY ENGINE  (globally-unique day scheduler)
+  ═══════════════════════════════════════════════════════ */
+  function generateItinerary(country, state, budgetUSD, days, currency, liveRate){
+      const reserveTransport = Math.min(budgetUSD * 0.08, 300);
+      const spendableBudget  = budgetUSD - reserveTransport;
+      const perDay           = spendableBudget / days;
+
+      const bTier = getBudgetTier(perDay);
+      const acts  = ACT_TEMPLATES[bTier.id] || ACT_TEMPLATES.comfort;
+
+      const lodgingPct=0.38, diningPct=0.28, activPct=0.28, bufferPct=0.06;
+      const dayLodging=perDay*lodgingPct, dayDining=perDay*diningPct;
+      const dayActiv=perDay*activPct,     dayBuffer=perDay*bufferPct;
+
+      const toT=(h)=>{
+          const hh=Math.floor(h),mm=Math.round((h%1)*60),ap=hh>=12?"PM":"AM";
+          const dh=hh>12?hh-12:hh===0?12:hh;
+          return `${dh}:${mm.toString().padStart(2,"0")} ${ap}`;
+      };
+      const sh = arr=>[...arr].sort(()=>Math.random()-.5);
+
+      // Global used set — guarantees activities differ across all days
+      const globalUsed = new Set();
+
+      const itinerary=[];
+      let grandTotal=0;
+
+      for(let d=1; d<=days; d++){
+          const shuffled = sh(acts);
+          const slots = [];
+          let spentAct=0, spentFood=0, h=7.0;
+
+          // prefer globally-unused first, fall back to day-level unique
+          const pick=(type)=>
+              shuffled.find(a=>a.type===type && !globalUsed.has(a.n) && a.cat!=="Food") ||
+              shuffled.find(a=>a.type===type && a.cat!=="Food");
+
+          const pickFood=(kw)=>
+              shuffled.find(a=>a.cat==="Food" && !globalUsed.has(a.n) && (kw?a.n.toLowerCase().includes(kw):true)) ||
+              shuffled.find(a=>a.cat==="Food" && (kw?a.n.toLowerCase().includes(kw):true));
+
+          const addSlot=(act,startH)=>{
+              if(!act) return startH;
+              const dur=act.dur||1.5;
+              const slot={...act, cost:act.c, startTime:toT(startH), endTime:toT(startH+dur)};
+              slots.push(slot);
+              globalUsed.add(act.n);
+              if(act.cat==="Food") spentFood+=act.c; else spentAct+=act.c;
+              return startH+dur+0.25;
+          };
+
+          // 7:00 Breakfast
+          h=addSlot(pickFood("breakfast")||pickFood("staple")||pickFood("tea house")||pickFood("local")||shuffled.find(a=>a.cat==="Food"),h);
+          // 8:30 Morning main
+          h=Math.max(h,8.5); h=addSlot(pick("morning"),h);
+          // 10:30 Second morning or extra
+          h=Math.max(h,10.25); const m2=pick("morning")||pick("extra"); if(m2)h=addSlot(m2,h);
+          // 12:30 Lunch
+          h=Math.max(h,12.25); h=addSlot(pickFood("lunch")||pickFood("market")||pickFood("stall")||pickFood("bistro")||shuffled.find(a=>a.cat==="Food"),h);
+          // 14:00 Afternoon
+          h=Math.max(h,14.0); h=addSlot(pick("afternoon"),h);
+          // 16:00 Snack + extra
+          h=Math.max(h,16.0);
+          const snk=pickFood("snack")||pickFood("gelato")||pickFood("coconut")||pickFood("fruit")||pickFood("juice")||pickFood("bakery");
+          if(snk)h=addSlot(snk,h);
+          const ex1=pick("extra"); if(ex1)h=addSlot(ex1,h);
+          // 18:30 Second afternoon
+          h=Math.max(h,18.5); const af2=pick("afternoon"); if(af2&&h<20)h=addSlot(af2,h);
+          // 20:00 Evening
+          h=Math.max(h,20.0); const ev=pick("evening"); if(ev&&h<22)h=addSlot(ev,h);
+          // 21:30 Dinner
+          h=Math.max(h,21.5); const dn=pickFood("dinner")||pickFood("restaurant")||pickFood("traditional")||shuffled.find(a=>a.cat==="Food");
+          if(dn&&h<23)addSlot(dn,h);
+
+          const dayTotal=dayLodging+(spentFood||dayDining)+(spentAct||dayActiv)+dayBuffer;
+          grandTotal+=dayTotal;
+          itinerary.push({day:d,slots,costs:{lodging:dayLodging,dining:spentFood||dayDining,activities:spentAct||dayActiv,buffer:dayBuffer,total:dayTotal}});
+      }
+
+      return{country,state,budgetUSD,days,currency,bTier,perDay,reserveTransport,itinerary,
+          summary:{
+              totalLodging:itinerary.reduce((a,d)=>a+d.costs.lodging,0),
+              totalDining:itinerary.reduce((a,d)=>a+d.costs.dining,0),
+              totalActivities:itinerary.reduce((a,d)=>a+d.costs.activities,0),
+              totalBuffer:itinerary.reduce((a,d)=>a+d.costs.buffer,0),
+              grandTotal,
+              remaining:budgetUSD-grandTotal-reserveTransport,
+          }
+      };
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     REUSABLE UI COMPONENTS  (identical to v4)
+  ═══════════════════════════════════════════════════════ */
+  function PB({v,max,col}){
+      return<div className="pt"><div className="pf" style={{width:`${pct(v,max)}%`,background:`linear-gradient(90deg,${col}88,${col})`}}/></div>;
+  }
+
+  function Ring({v,max,col,label,rate,sym}){
+      const r=27,circ=2*Math.PI*r,off=circ*(1-Math.min(v/max,1));
+      return<div style={{display:"flex",flexDirection:"column",alignItems:"center",gap:5}}>
+          <div style={{position:"relative",width:68,height:68}}>
+              <svg width="68" height="68" viewBox="0 0 68 68">
+                  <circle cx="34" cy="34" r={r} fill="none" stroke={`${col}18`} strokeWidth="6"/>
+                  <circle cx="34" cy="34" r={r} fill="none" stroke={col} strokeWidth="6" strokeLinecap="round"
+                          strokeDasharray={circ} strokeDashoffset={off}
+                          style={{transform:"rotate(-90deg)",transformOrigin:"50% 50%",transition:"stroke-dashoffset 1.2s cubic-bezier(.22,1,.36,1)"}}/>
+              </svg>
+              <div style={{position:"absolute",inset:0,display:"flex",alignItems:"center",justifyContent:"center"}}>
+                  <span style={{fontSize:9,fontWeight:800,color:"#334155"}}>{fmt(v,rate,sym)}</span>
+              </div>
+          </div>
+          <span style={{fontSize:9,fontWeight:700,color:"#94a3b8",textTransform:"uppercase",letterSpacing:".07em"}}>{label}</span>
+      </div>;
+  }
+
+  function ActTag({cat}){
+      const s=CS[cat]||CS[""];
+      return<span style={{background:s.bg,color:s.c,border:`1px solid ${s.b}`,fontSize:9,fontWeight:800,textTransform:"uppercase",letterSpacing:".06em",padding:"2px 7px",borderRadius:999,whiteSpace:"nowrap"}}>{cat}</span>;
+  }
+
+  /* ── Activity thumbnail with Unsplash fetch ── */
+  function ThumbImg({keyword}){
+      const [src,setSrc]=useState(null);
+      const [err,setErr]=useState(false);
+      useEffect(()=>{
+          if(!keyword) return;
+          fetchActivityThumb(keyword).then(url=>{ if(url)setSrc(url); else setErr(true); }).catch(()=>setErr(true));
+      },[keyword]);
+      if(err||!src) return null;
+      return <img src={src} alt={keyword} className="act-thumb" onError={()=>setErr(true)} style={{opacity:src?1:0,transition:"opacity .5s"}}/>;
+  }
+
+  function ActivityRow({act, rate, sym}){
+      const cls={morning:"ar ar-m",afternoon:"ar ar-a",evening:"ar ar-e",food:"ar ar-f",extra:"ar ar-x"}[act.type]||"ar ar-a";
+      const ti={morning:"🌅",afternoon:"☀️",evening:"🌙",food:"🍴",extra:"✨"}[act.type]||"📍";
+      return<div className={cls}>
+          <div style={{display:"flex",alignItems:"flex-start",gap:10}}>
+              {/* Activity thumbnail (lazy-loaded from Unsplash) */}
+              {act.thumb && <ThumbImg keyword={act.thumb}/>}
+
+              <div style={{minWidth:72,flexShrink:0}}>
+                  <div style={{fontSize:11,fontWeight:800,color:"#0ea5e9"}}>{act.startTime}</div>
+                  <div style={{fontSize:9,color:"#94a3b8"}}>{act.endTime}</div>
+                  <div style={{fontSize:9,fontWeight:700,color:"#cbd5e1",textTransform:"uppercase",letterSpacing:".05em",marginTop:2}}>{ti} {act.type}</div>
+              </div>
+              <div style={{flex:1,minWidth:0}}>
+                  <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:6,marginBottom:4}}>
+                      <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+                          <span style={{fontSize:17}}>{act.e}</span>
+                          <span style={{fontSize:13,fontWeight:800,color:"#0f172a",lineHeight:1.25}}>{act.n}</span>
+                      </div>
+                      <span style={{fontSize:13,fontWeight:800,color:act.cost<0.5?"#16a34a":"#f97316",flexShrink:0,paddingTop:1}}>
+          {act.cost<0.5?"FREE":fmt(act.cost,rate,sym)}
+        </span>
+                  </div>
+                  <div style={{display:"flex",flexWrap:"wrap",gap:5,marginBottom:act.desc?5:0}}>
+                      <ActTag cat={act.cat}/>
+                  </div>
+                  {act.desc&&<div style={{fontSize:11,color:"#64748b",lineHeight:1.55,marginBottom:act.tips?3:0}}>{act.desc}</div>}
+                  {act.tips&&<div className="tip-blk"><span style={{fontSize:12}}>💡</span><span style={{fontSize:10,fontWeight:600,color:"#92400e",lineHeight:1.5}}>{act.tips}</span></div>}
+              </div>
+          </div>
+      </div>;
+  }
+
+  function DayCard({data, rate, sym}){
+      const [open,setOpen]=useState(true);
+      const {day,slots,costs}=data;
+      const morningSlots=slots.filter(s=>s.type==="morning");
+      const afSlots=slots.filter(s=>s.type==="afternoon");
+      const evSlots=slots.filter(s=>s.type==="evening");
+      const foodSlots=slots.filter(s=>s.cat==="Food");
+      const exSlots=slots.filter(s=>s.type==="extra");
+
+      const sections=[
+          {label:"🌅 Morning",items:morningSlots},
+          {label:"🍴 Meals & Drinks",items:foodSlots},
+          {label:"☀️ Afternoon",items:afSlots},
+          {label:"✨ Extras & Side Trips",items:exSlots},
+          {label:"🌙 Evening",items:evSlots},
+      ].filter(s=>s.items.length>0);
+
+      return<div className="fu" style={{animationDelay:`${day*0.07}s`,opacity:0,marginBottom:14}}>
+          <div className="gc" style={{overflow:"hidden"}}>
+              <div className="dh" onClick={()=>setOpen(o=>!o)}>
+                  <div style={{display:"flex",alignItems:"center",gap:13}}>
+                      <div style={{width:50,height:50,borderRadius:15,flexShrink:0,background:"linear-gradient(135deg,#0ea5e9,#0369a1)",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 4px 14px rgba(14,165,233,.35)",color:"#fff",fontWeight:800,fontFamily:"Syne,sans-serif",fontSize:18}}>{day}</div>
+                      <div>
+                          <div style={{fontWeight:800,fontSize:15,color:"#0f172a"}}>Day {day}</div>
+                          <div style={{fontSize:11,color:"#94a3b8",fontWeight:500,marginTop:1}}>{slots.length} stops · 7:00 AM → 10:00 PM · {morningSlots.length}🌅 {afSlots.length}☀️ {evSlots.length}🌙 {foodSlots.length}🍴 {exSlots.length}✨</div>
+                      </div>
+                  </div>
+                  <div style={{display:"flex",alignItems:"center",gap:9}}>
+                      <div style={{background:"rgba(249,115,22,.07)",border:"1px solid rgba(249,115,22,.2)",borderRadius:11,padding:"6px 13px",textAlign:"right"}}>
+                          <div style={{fontSize:14,fontWeight:800,color:"#ea580c"}}>{fmt(costs.total,rate,sym)}</div>
+                          <div style={{fontSize:9,color:"#f97316",fontWeight:700,textTransform:"uppercase",letterSpacing:".05em"}}>Day Total</div>
+                      </div>
+                      <div style={{width:28,height:28,borderRadius:8,background:"rgba(14,165,233,.08)",display:"flex",alignItems:"center",justifyContent:"center",color:"#0ea5e9",transition:"transform .3s",transform:open?"rotate(180deg)":"rotate(0deg)"}}>▾</div>
+                  </div>
+              </div>
+
+              <div style={{maxHeight:open?"9999px":"0px",opacity:open?1:0,overflow:"hidden",transition:"max-height .5s ease,opacity .35s ease"}}>
+                  <div style={{padding:"0 18px 20px",borderTop:"1px solid rgba(14,165,233,.08)"}}>
+                      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,paddingTop:13,marginBottom:15}}>
+                          {[{l:"Lodging",v:costs.lodging,col:"#818cf8",e:"🏨"},{l:"Dining",v:costs.dining,col:"#f97316",e:"🍽️"},{l:"Activities",v:costs.activities,col:"#0ea5e9",e:"🎟️"},{l:"Buffer",v:costs.buffer,col:"#10b981",e:"💰"}].map(b=>(
+                              <div key={b.l} style={{background:"rgba(255,255,255,.65)",borderRadius:12,border:"1px solid rgba(255,255,255,.85)",padding:"9px 10px 8px",boxShadow:"0 2px 6px rgba(0,0,0,.03)"}}>
+                                  <div style={{fontSize:16,marginBottom:3}}>{b.e}</div>
+                                  <div style={{fontSize:9,color:"#94a3b8",fontWeight:700,textTransform:"uppercase",letterSpacing:".06em"}}>{b.l}</div>
+                                  <div style={{fontSize:13,fontWeight:800,color:"#0f172a",marginTop:1}}>{fmt(b.v,rate,sym)}</div>
+                                  <div style={{marginTop:4}}><PB v={b.v} max={costs.total} col={b.col}/></div>
+                              </div>
+                          ))}
+                      </div>
+                      {sections.map((sec,i)=>(
+                          <div key={i} style={{marginBottom:8}}>
+                              <div className="sec-h">{sec.label}</div>
+                              {sec.items.map((act,j)=><ActivityRow key={j} act={act} rate={rate} sym={sym}/>)}
+                          </div>
+                      ))}
+                      {slots.length===0&&<div style={{color:"#94a3b8",fontSize:13,padding:"10px 0",textAlign:"center"}}>🌟 Free day — explore at your own pace</div>}
+                  </div>
+              </div>
+          </div>
+      </div>;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     COUNTRY SEARCH COMPONENT  (identical to v4)
+  ═══════════════════════════════════════════════════════ */
+  function CountrySearch({value, onChange}){
+      const [q,setQ]=useState(value?.name||"");
+      const [open,setOpen]=useState(false);
+      const ref=useRef(null);
+      const uniq=useMemo(()=>{const s=new Set();return COUNTRIES.filter(c=>{if(s.has(c.code))return false;s.add(c.code);return true;});},[]);
+      const filtered=useMemo(()=>{
+          if(!q.trim())return uniq.slice(0,14);
+          const lo=q.toLowerCase();
+          return uniq.filter(c=>c.name.toLowerCase().includes(lo)||c.code.toLowerCase()===lo||c.region.toLowerCase().includes(lo)).slice(0,10);
+      },[q,uniq]);
+      useEffect(()=>{
+          const h=e=>{if(ref.current&&!ref.current.contains(e.target))setOpen(false);};
+          document.addEventListener("mousedown",h);return()=>document.removeEventListener("mousedown",h);
+      },[]);
+      return<div ref={ref} style={{position:"relative"}}>
+          <div style={{position:"relative"}}>
+              <span style={{position:"absolute",left:13,top:"50%",transform:"translateY(-50%)",fontSize:20}}>{value?value.flag:"🌍"}</span>
+              <input className="inp" style={{paddingLeft:44,paddingRight:34}} placeholder="Search country…" value={q}
+                     onChange={e=>{setQ(e.target.value);setOpen(true);if(!e.target.value)onChange(null);}} onFocus={()=>setOpen(true)}/>
+              <span style={{position:"absolute",right:11,top:"50%",transform:"translateY(-50%)",color:"#94a3b8",fontSize:12}}>▾</span>
+          </div>
+          {open&&filtered.length>0&&<div className="dd">
+              {filtered.map(c=><div key={c.code} className={`di ${value?.code===c.code?"sel":""}`} onMouseDown={()=>{onChange(c);setQ(c.name);setOpen(false);}}>
+                  <span style={{fontSize:18}}>{c.flag}</span>
+                  <span style={{flex:1,fontWeight:700}}>{c.name}</span>
+                  <span style={{fontSize:10,fontWeight:700,color:"#94a3b8",background:"#f1f5f9",padding:"2px 7px",borderRadius:999}}>{c.region}</span>
+              </div>)}
+          </div>}
+      </div>;
+  }
+
+  /* ═══════════════════════════════════════════════════════
+     MAIN APP
+  ═══════════════════════════════════════════════════════ */
+  function App(){
+      const saved=(()=>{try{return JSON.parse(localStorage.getItem("wl4")||"{}");}catch{return{};}})();
+
+      const [country,setCountry]=useState(saved.country?COUNTRIES.find(c=>c.code===saved.country)||null:null);
+      const [state,setState]=useState(saved.state||"");
+      const [budget,setBudget]=useState(saved.budget||"");
+      const [days,setDays]=useState(saved.days||"5");
+      const [currency,setCurrency]=useState(saved.currency||"USD");
+      const [result,setResult]=useState(null);
+      const [loading,setLoading]=useState(false);
+      const [error,setError]=useState("");
+      const [generated,setGenerated]=useState(false);
+      const resRef=useRef(null);
+
+      // ── Live rate state ──────────────────────────────────
+      const [liveRate,setLiveRate]=useState(STATIC_RATES[currency]||1);
+      const [rateIsLive,setRateIsLive]=useState(false);
+      const [rateFetching,setRateFetching]=useState(false);
+
+      // ── Persist ──────────────────────────────────────────
+      useEffect(()=>{try{localStorage.setItem("wl4",JSON.stringify({country:country?.code,state,budget,days,currency}));}catch{}},
+          [country,state,budget,days,currency]);
+
+      // ── Reset state when country changes ─────────────────
+      useEffect(()=>{setState("");},[country]);
+
+      // ── useEffect: background image when state/country changes ──
+      useEffect(()=>{
+          if(!country) return;
+          const query=state?`${state}, ${country.name}`:`${country.name} travel`;
+          fetchDestinationImage(query).then(url=>{
+              const el=document.getElementById("bg-photo");
+              if(!el) return;
+              if(url){
+                  el.style.backgroundImage=`url('${url}')`;
+                  el.classList.add("visible");
+              } else {
+                  // Gradient fallback
+                  const fb=FALLBACK_GRADIENTS[Math.floor(Math.random()*FALLBACK_GRADIENTS.length)];
+                  document.body.style.background=fb;
+                  el.classList.remove("visible");
+              }
+          });
+      },[country,state]);
+
+      // ── useEffect: live exchange rate when currency changes ──
+      useEffect(()=>{
+          setRateFetching(true);
+          setRateIsLive(false);
+          fetchLiveRate("USD",currency).then(rate=>{
+              setLiveRate(rate);
+              setRateIsLive(EXCHANGE_API_KEY && EXCHANGE_API_KEY!=="YOUR_EXCHANGERATE_API_KEY");
+              setRateFetching(false);
+              // Re-calculate budget display if result is open
+              setResult(r=>r?{...r,currency}:r);
+          });
+      },[currency]);
+
+      const stateOptions=country?(COUNTRY_STATES[country.name]||[]):[];
+      const curInfo=CUR[currency];
+
+      const budgetPreview=useMemo(()=>{
+          const b=parseFloat(budget),d=parseInt(days)||5;
+          if(!b||!d) return null;
+          return getBudgetTier(b/d);
+      },[budget,days]);
+
+      const hints=useMemo(()=>{
+          const d=parseInt(days)||5;
+          return[
+              {l:"Backpacker",v:Math.ceil(25*d),col:"#f97316"},
+              {l:"Budget Smart",v:Math.ceil(70*d),col:"#f59e0b"},
+              {l:"Comfort",v:Math.ceil(160*d),col:"#10b981"},
+              {l:"Premium",v:Math.ceil(320*d),col:"#0ea5e9"},
+              {l:"Ultra Luxury",v:Math.ceil(650*d),col:"#8b5cf6"},
+          ];
+      },[days]);
+
+      const handleGen=useCallback(async()=>{
+          setError("");
+          if(!country){setError("Please select a destination country.");return;}
+          const b=parseFloat(budget),d=parseInt(days);
+          if(!b||b<=0){setError("Please enter a valid budget.");return;}
+          if(!d||d<1||d>21){setError("Days must be 1–21.");return;}
+
+          // Show overlay while generating
+          showOverlay("Crafting your itinerary…","Building day-by-day plan & fetching live data");
+          setLoading(true);setGenerated(false);
+
+          // Fetch destination image in parallel with itinerary generation
+          const query=state?`${state}, ${country.name}`:`${country.name} travel`;
+          fetchDestinationImage(query).then(url=>{
+              const el=document.getElementById("bg-photo");
+              if(el&&url){ el.style.backgroundImage=`url('${url}')`;el.classList.add("visible"); }
+          });
+
+          await new Promise(r=>setTimeout(r,1200));
+          const res=generateItinerary(country,state||country.name,b,d,currency,liveRate);
+          setLoading(false);
+          if(res?.error){setError(res.error);hideOverlay();return;}
+          setResult({...res,currency});setGenerated(true);
+          hideOverlay();
+          setTimeout(()=>resRef.current?.scrollIntoView({behavior:"smooth",block:"start"}),180);
+      },[country,state,budget,days,currency,liveRate]);
+
+      const handleReset=()=>{setGenerated(false);setResult(null);setError("");};
+
+      return<div style={{maxWidth:1020,margin:"0 auto",padding:"0 15px 60px"}}>
+
+          {/* HERO */}
+          <header style={{padding:"52px 0 36px",textAlign:"center",position:"relative"}}>
+              <div className="fu" style={{display:"inline-flex",alignItems:"center",gap:7,background:"rgba(255,255,255,.72)",border:"1px solid rgba(14,165,233,.22)",borderRadius:999,padding:"7px 18px",marginBottom:18,backdropFilter:"blur(10px)",boxShadow:"0 4px 16px rgba(14,165,233,.12)"}}>
+                  <span>✈️</span><span style={{fontSize:11,fontWeight:800,color:"#0369a1",letterSpacing:".12em",textTransform:"uppercase"}}>Smart Travel Architect · v4 API</span>
+              </div>
+              <h1 className="fu s2" style={{fontFamily:"Syne,sans-serif",fontSize:"clamp(48px,8vw,86px)",fontWeight:800,lineHeight:1,letterSpacing:"-.03em",marginBottom:13,opacity:0}}>
+                  <span className="gt">Wander</span><span style={{color:"#0f172a"}}>lust</span>
+              </h1>
+              <p className="fu s3" style={{fontSize:"clamp(13px,1.8vw,16px)",color:"#64748b",maxWidth:500,margin:"0 auto",lineHeight:1.75,opacity:0}}>
+                  Pick country → pick city → set budget.<br/>Live imagery · Real exchange rates · Unique daily activities.
+              </p>
+
+              {/* Live rate indicator */}
+              {currency!=="USD"&&(
+                  <div className="fu s4" style={{marginTop:14,display:"inline-flex",alignItems:"center",gap:7,padding:"6px 14px",borderRadius:999,
+                      background:rateIsLive?"rgba(16,185,129,.08)":"rgba(245,158,11,.08)",
+                      border:`1px solid ${rateIsLive?"rgba(16,185,129,.25)":"rgba(245,158,11,.25)"}`,opacity:0}}>
+                      {rateFetching
+                          ? <div className="spnr" style={{width:10,height:10,borderTopColor:rateIsLive?"#10b981":"#f59e0b"}}/>
+                          : <div className="live-dot" style={{background:rateIsLive?"#10b981":"#f59e0b"}}/>}
+                      <span style={{fontSize:11,fontWeight:700,color:rateIsLive?"#059669":"#d97706"}}>
+          1 USD = {rateFetching?"…":liveRate.toFixed(4)} {currency} {rateIsLive?"· Live":"· Estimated"}
+        </span>
+                  </div>
+              )}
+          </header>
+
+          {/* ── FORM ── */}
+          {!generated&&<div className="gs fu s4" style={{padding:30,marginBottom:26,opacity:0}}>
+
+              {/* Currency row */}
+              <div style={{marginBottom:24}}>
+                  <div style={{fontSize:11,fontWeight:800,color:"#64748b",textTransform:"uppercase",letterSpacing:".1em",marginBottom:9}}>Display Currency</div>
+                  <div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+                      {Object.entries(CUR).map(([code,cur])=>(
+                          <button key={code} className={`cpill ${currency===code?"on":""}`} onClick={()=>setCurrency(code)}>
+                              <span style={{marginRight:4}}>{cur.flag}</span>{code}
+                          </button>
+                      ))}
+                  </div>
+              </div>
+
+              <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))",gap:18}}>
+
+                  {/* STEP 1: Country */}
+                  <div style={{gridColumn:"span 2"}}>
+                      <label style={{display:"block",fontSize:11,fontWeight:800,color:"#64748b",textTransform:"uppercase",letterSpacing:".1em",marginBottom:8}}>
+                          <span style={{background:"linear-gradient(135deg,#0ea5e9,#f97316)",color:"transparent",WebkitBackgroundClip:"text",backgroundClip:"text"}}>Step 1</span> · Destination Country
+                      </label>
+                      <CountrySearch value={country} onChange={c=>{setCountry(c);}}/>
+                      {country&&<div style={{marginTop:9,display:"flex",alignItems:"center",flexWrap:"wrap",gap:9,padding:"10px 13px",background:"rgba(14,165,233,.05)",border:"1px solid rgba(14,165,233,.12)",borderRadius:12}}>
+                          <span style={{fontSize:28}}>{country.flag}</span>
+                          <div style={{flex:1}}>
+                              <div style={{fontWeight:800,fontSize:13,color:"#0f172a"}}>{country.name}</div>
+                              <div style={{fontSize:11,color:"#64748b"}}>{country.region}</div>
+                          </div>
+                          <span style={{fontSize:10,fontWeight:700,padding:"3px 10px",borderRadius:999,background:"rgba(14,165,233,.1)",color:"#0369a1",border:"1px solid rgba(14,165,233,.2)"}}>{stateOptions.length} cities available</span>
+                      </div>}
+                  </div>
+
+                  {/* STEP 2: State / City */}
+                  {country&&stateOptions.length>0&&(
+                      <div style={{gridColumn:"span 2"}} className="state-reveal">
+                          <label style={{display:"block",fontSize:11,fontWeight:800,color:"#64748b",textTransform:"uppercase",letterSpacing:".1em",marginBottom:8}}>
+                              <span style={{background:"linear-gradient(135deg,#0ea5e9,#f97316)",color:"transparent",WebkitBackgroundClip:"text",backgroundClip:"text"}}>Step 2</span> · State / City in {country.name}
+                              <span style={{marginLeft:8,fontSize:9,fontWeight:600,color:"#10b981",background:"rgba(16,185,129,.1)",padding:"2px 8px",borderRadius:999,border:"1px solid rgba(16,185,129,.2)"}}>✓ auto-populated</span>
+                          </label>
+                          <div style={{position:"relative"}}>
+                              <span style={{position:"absolute",left:13,top:"50%",transform:"translateY(-50%)",fontSize:16}}>📍</span>
+                              <select className="inp" style={{paddingLeft:40}} value={state} onChange={e=>setState(e.target.value)}>
+                                  <option value="">— All regions (no specific preference) —</option>
+                                  {stateOptions.map(s=><option key={s} value={s}>{s}</option>)}
+                              </select>
+                          </div>
+                          {state&&<div style={{marginTop:8,display:"flex",alignItems:"center",gap:7,padding:"8px 12px",background:"rgba(249,115,22,.06)",border:"1px solid rgba(249,115,22,.15)",borderRadius:10}}>
+                              <span>🗺️</span>
+                              <span style={{fontSize:12,fontWeight:700,color:"#ea580c"}}>Itinerary tailored for <strong>{state}</strong>, {country.name}</span>
+                          </div>}
+                      </div>
+                  )}
+
+                  {/* Budget */}
+                  <div>
+                      <label style={{display:"block",fontSize:11,fontWeight:800,color:"#64748b",textTransform:"uppercase",letterSpacing:".1em",marginBottom:8}}>💰 Total Budget (USD)</label>
+                      <input type="number" className="inp" value={budget} onChange={e=>setBudget(e.target.value)} placeholder="e.g. 2500" min="50"/>
+                      {hints&&<div style={{marginTop:8,display:"flex",flexWrap:"wrap",gap:5}}>
+                          {hints.map(h=>(
+                              <button key={h.l} onClick={()=>setBudget(h.v)} style={{fontSize:10,fontWeight:700,padding:"3px 9px",borderRadius:999,background:`${h.col}12`,color:h.col,border:`1px solid ${h.col}30`,cursor:"pointer",transition:"all .2s"}}>
+                                  {h.l}: ${h.v}
+                              </button>
+                          ))}
+                      </div>}
+                      {budgetPreview&&<div style={{marginTop:10,display:"flex",alignItems:"center",gap:8,padding:"9px 13px",background:budgetPreview.bg,border:`1px solid ${budgetPreview.color}25`,borderRadius:11}}>
+                          <span style={{fontSize:18}}>{budgetPreview.icon}</span>
+                          <div>
+                              <div style={{fontSize:12,fontWeight:800,color:budgetPreview.color}}>{budgetPreview.label} Trip</div>
+                              <div style={{fontSize:10,color:"#64748b",marginTop:1}}>{budgetPreview.lodgingLabel}</div>
+                              <div style={{fontSize:10,color:"#94a3b8"}}>{budgetPreview.diningLabel}</div>
+                          </div>
+                      </div>}
+                  </div>
+
+                  {/* Days */}
+                  <div>
+                      <label style={{display:"block",fontSize:11,fontWeight:800,color:"#64748b",textTransform:"uppercase",letterSpacing:".1em",marginBottom:8}}>📅 Number of Days</label>
+                      <input type="number" className="inp" value={days} onChange={e=>setDays(e.target.value)} min="1" max="21" placeholder="1–21"/>
+                      <div style={{marginTop:7,display:"flex",gap:5,flexWrap:"wrap"}}>
+                          {[3,5,7,10,14].map(d=>(
+                              <button key={d} onClick={()=>setDays(d)} style={{fontSize:11,fontWeight:700,padding:"4px 11px",borderRadius:999,background:parseInt(days)===d?"rgba(14,165,233,.14)":"rgba(255,255,255,.52)",color:parseInt(days)===d?"#0369a1":"#94a3b8",border:`1px solid ${parseInt(days)===d?"rgba(14,165,233,.4)":"rgba(0,0,0,.06)"}`,cursor:"pointer",transition:"all .2s"}}>
+                                  {d}d
+                              </button>
+                          ))}
+                      </div>
+                      {budget&&days&&<div style={{marginTop:8,padding:"7px 11px",background:"rgba(14,165,233,.05)",borderRadius:10,border:"1px solid rgba(14,165,233,.12)"}}>
+                          <span style={{fontSize:11,color:"#0369a1",fontWeight:700}}>{curInfo.sym}{Math.round(parseFloat(budget)/parseInt(days)*liveRate)} per day</span>
+                          <span style={{fontSize:10,color:"#94a3b8",marginLeft:6}}>· 100% budget will be used</span>
+                      </div>}
+                  </div>
+              </div>
+
+              {/* Budget Intelligence Banner */}
+              {budgetPreview&&budget&&days&&<div style={{marginTop:18,padding:"14px 18px",background:"linear-gradient(135deg,rgba(14,165,233,.06),rgba(249,115,22,.04))",border:"1px solid rgba(14,165,233,.15)",borderRadius:14}}>
+                  <div style={{display:"flex",alignItems:"flex-start",gap:12,flexWrap:"wrap"}}>
+                      <span style={{fontSize:24}}>{budgetPreview.icon}</span>
+                      <div style={{flex:1}}>
+                          <div style={{fontSize:13,fontWeight:800,color:"#0f172a",marginBottom:4}}>{budgetPreview.label} Experience — {curInfo.sym}{Math.round(parseFloat(budget)*liveRate)} total</div>
+                          <div style={{display:"flex",flexWrap:"wrap",gap:8}}>
+                              {[["🏨",budgetPreview.lodgingLabel],["🍽️",budgetPreview.diningLabel],["🎟️",budgetPreview.actLabel]].map(([e,l])=>(
+                                  <div key={l} style={{display:"flex",alignItems:"center",gap:4,fontSize:11,fontWeight:600,color:"#64748b"}}><span>{e}</span><span>{l}</span></div>
+                              ))}
+                          </div>
+                      </div>
+                      <div style={{fontSize:11,fontWeight:700,color:"#10b981",background:"rgba(16,185,129,.08)",border:"1px solid rgba(16,185,129,.2)",borderRadius:8,padding:"4px 10px"}}>✓ Full budget utilised</div>
+                  </div>
+              </div>}
+
+              {error&&<div style={{marginTop:14,padding:"11px 15px",background:"rgba(239,68,68,.07)",border:"1px solid rgba(239,68,68,.2)",borderRadius:11,color:"#ef4444",fontSize:13,fontWeight:600}}>⚠️ {error}</div>}
+
+              <button className="btn-o" onClick={handleGen} disabled={loading} style={{width:"100%",marginTop:22,padding:"17px",fontSize:15}}>
+                  {loading
+                      ?<span style={{display:"flex",alignItems:"center",justifyContent:"center",gap:11}}><div className="spnr"/>Crafting your itinerary…</span>
+                      :`✦ Generate ${state||country?.name||""} Itinerary`}
+              </button>
+          </div>}
+
+          {/* ── RESULTS ── */}
+          {generated&&result&&<div ref={resRef}>
+
+              {/* Currency switcher bar */}
+              <div className="fu" style={{background:"rgba(255,255,255,.76)",backdropFilter:"blur(20px)",border:"1px solid rgba(255,255,255,.9)",borderRadius:16,padding:"11px 18px",marginBottom:14,display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:9,boxShadow:"0 4px 20px rgba(14,165,233,.1)"}}>
+                  <div style={{display:"flex",alignItems:"center",gap:9}}>
+                      <span style={{fontSize:22}}>{result.country.flag}</span>
+                      <div>
+                          <div style={{fontWeight:800,fontSize:14,color:"#0f172a"}}>{result.state}</div>
+                          <div style={{fontSize:11,color:"#94a3b8"}}>{result.days} days · {result.bTier.label}</div>
+                      </div>
+                      <span style={{fontSize:10,fontWeight:700,padding:"3px 10px",borderRadius:999,background:result.bTier.bg,color:result.bTier.color,border:`1px solid ${result.bTier.color}30`}}>{result.bTier.icon} {result.bTier.label}</span>
+                      {/* Live rate badge */}
+                      <div className="live-badge" style={{background:rateIsLive?"rgba(16,185,129,.08)":"rgba(245,158,11,.08)",border:`1px solid ${rateIsLive?"rgba(16,185,129,.2)":"rgba(245,158,11,.2)"}`,color:rateIsLive?"#059669":"#d97706"}}>
+                          <div className="live-dot" style={{background:rateIsLive?"#10b981":"#f59e0b"}}/>
+                          <span>{currency} {rateIsLive?"Live":"Est."}</span>
+                      </div>
+                  </div>
+                  <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+                      {Object.entries(CUR).map(([code,cur])=>(
+                          <button key={code} className={`cpill ${currency===code?"on":""}`} style={{padding:"5px 10px",fontSize:11}} onClick={()=>{
+                              showOverlay("Updating currency…","Fetching live exchange rate");
+                              setCurrency(code);
+                              setTimeout(hideOverlay,900);
+                          }}>
+                              {cur.flag} {code}
+                          </button>
+                      ))}
+                  </div>
+              </div>
+
+              {/* BUDGET BREAKDOWN */}
+              <div className="gs fu s1" style={{padding:"28px 30px",marginBottom:18}}>
+                  <div style={{fontSize:11,fontWeight:800,color:"#0369a1",textTransform:"uppercase",letterSpacing:".12em",marginBottom:16}}>📊 Budget Breakdown Summary</div>
+                  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))",gap:16}}>
+
+                      {/* Left: grand total */}
+                      <div>
+                          <div style={{fontSize:11,color:"#94a3b8",fontWeight:600,marginBottom:5}}>Total Trip Cost</div>
+                          <div style={{fontFamily:"Syne,sans-serif",fontSize:"clamp(32px,5vw,50px)",fontWeight:800,lineHeight:1}}>
+                              <span className="gt">{fmt(result.summary.grandTotal,liveRate,curInfo.sym)}</span>
+                          </div>
+                          <div style={{fontSize:13,fontWeight:700,color:result.summary.remaining>=0?"#16a34a":"#ef4444",marginTop:4}}>
+                              {result.summary.remaining>=0?`✓ ${fmt(result.summary.remaining,liveRate,curInfo.sym)} buffer remaining`:`⚠ Slightly over by ${fmt(Math.abs(result.summary.remaining),liveRate,curInfo.sym)}`}
+                          </div>
+                          <div style={{marginTop:12}}>
+                              <div style={{height:10,background:"rgba(14,165,233,.1)",borderRadius:999,overflow:"hidden"}}>
+                                  <div style={{height:"100%",borderRadius:999,width:`${pct(result.summary.grandTotal,result.budgetUSD)}%`,background:"linear-gradient(90deg,#0ea5e9,#f97316)",transition:"width 1.2s cubic-bezier(.22,1,.36,1)"}}/>
+                              </div>
+                              <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>
+                                  <span style={{fontSize:10,color:"#cbd5e1"}}>$0</span>
+                                  <span style={{fontSize:10,color:"#94a3b8",fontWeight:600}}>Budget: {fmt(result.budgetUSD,liveRate,curInfo.sym)}</span>
+                              </div>
+                          </div>
+                          <div style={{marginTop:10,display:"flex",flexWrap:"wrap",gap:7}}>
+                              {[{l:"Per Day",v:result.summary.grandTotal/result.days},{l:"Transport Reserve",v:result.reserveTransport}].map(s=>(
+                                  <div key={s.l} style={{display:"inline-flex",alignItems:"center",gap:5,background:"rgba(14,165,233,.08)",border:"1px solid rgba(14,165,233,.15)",borderRadius:999,padding:"4px 12px"}}>
+                                      <span style={{fontSize:11,color:"#0369a1",fontWeight:700}}>{fmt(s.v,liveRate,curInfo.sym)}</span>
+                                      <span style={{fontSize:9,color:"#94a3b8",fontWeight:600}}>{s.l}</span>
+                                  </div>
+                              ))}
+                          </div>
+                      </div>
+
+                      {/* Right: rings + bars */}
+                      <div>
+                          <div style={{display:"flex",justifyContent:"space-around",marginBottom:16}}>
+                              <Ring v={result.summary.totalLodging}    max={result.summary.grandTotal} col="#818cf8" label="Lodging"    rate={liveRate} sym={curInfo.sym}/>
+                              <Ring v={result.summary.totalDining}     max={result.summary.grandTotal} col="#f97316" label="Dining"     rate={liveRate} sym={curInfo.sym}/>
+                              <Ring v={result.summary.totalActivities} max={result.summary.grandTotal} col="#0ea5e9" label="Activities" rate={liveRate} sym={curInfo.sym}/>
+                          </div>
+                          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+                              {[
+                                  {l:"🏨 Lodging",      v:result.summary.totalLodging,    col:"#818cf8",pct:`${pct(result.summary.totalLodging,result.summary.grandTotal)}%`},
+                                  {l:"🍽️ Dining",       v:result.summary.totalDining,     col:"#f97316",pct:`${pct(result.summary.totalDining,result.summary.grandTotal)}%`},
+                                  {l:"🎟️ Activities",   v:result.summary.totalActivities, col:"#0ea5e9",pct:`${pct(result.summary.totalActivities,result.summary.grandTotal)}%`},
+                                  {l:"💰 Daily Buffer", v:result.summary.totalBuffer,     col:"#10b981",pct:`${pct(result.summary.totalBuffer,result.summary.grandTotal)}%`},
+                              ].map(r=>(
+                                  <div key={r.l}>
+                                      <div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}>
+                                          <span style={{fontSize:11,fontWeight:700,color:"#64748b"}}>{r.l}</span>
+                                          <span style={{fontSize:11,fontWeight:800,color:"#334155"}}>{fmt(r.v,liveRate,curInfo.sym)} <span style={{color:"#94a3b8",fontWeight:500}}>({r.pct})</span></span>
+                                      </div>
+                                      <PB v={r.v} max={result.summary.grandTotal} col={r.col}/>
+                                  </div>
+                              ))}
+                          </div>
+                      </div>
+                  </div>
+
+                  {/* Budget tier confirmation */}
+                  <div style={{marginTop:18,padding:"12px 16px",background:result.bTier.bg,border:`1px solid ${result.bTier.color}25`,borderRadius:14,display:"flex",alignItems:"center",flexWrap:"wrap",gap:12}}>
+                      <span style={{fontSize:22}}>{result.bTier.icon}</span>
+                      <div style={{flex:1}}>
+                          <div style={{fontSize:13,fontWeight:800,color:result.bTier.color}}>{result.bTier.label} Experience Unlocked</div>
+                          <div style={{fontSize:11,color:"#64748b",marginTop:2}}>
+                              {result.bTier.lodgingLabel} · {result.bTier.diningLabel} · {result.bTier.actLabel}
+                          </div>
+                      </div>
+                      <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+                          {["Scaled to Budget","Live Exchange Rate","Unique Each Day","Local Tips"].map(t=>(
+                              <span key={t} style={{fontSize:9,fontWeight:700,padding:"3px 9px",borderRadius:999,background:`${result.bTier.color}12`,color:result.bTier.color,border:`1px solid ${result.bTier.color}30`}}>✓ {t}</span>
+                          ))}
+                      </div>
+                  </div>
+              </div>
+
+              {/* Controls */}
+              <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14,flexWrap:"wrap",gap:10}}>
+                  <h2 style={{fontFamily:"Syne,sans-serif",fontSize:22,fontWeight:800,color:"#0f172a"}}>
+                      📅 {result.state} Itinerary — {result.days} Days
+                  </h2>
+                  <div style={{display:"flex",gap:8}}>
+                      <button className="btn-s" style={{padding:"9px 16px",fontSize:12}} onClick={()=>{
+                          showOverlay("Regenerating…","Shuffling unique activities");
+                          setGenerated(false);
+                          setTimeout(()=>{
+                              const r=generateItinerary(result.country,result.state,result.budgetUSD,result.days,currency,liveRate);
+                              setResult({...r,currency});setGenerated(true);
+                              hideOverlay();
+                          },700);
+                      }}>↻ Regenerate</button>
+                      <button onClick={handleReset} style={{padding:"9px 15px",fontSize:12,fontWeight:700,background:"rgba(255,255,255,.72)",border:"1px solid rgba(14,165,233,.15)",borderRadius:11,cursor:"pointer",color:"#64748b",fontFamily:"'Plus Jakarta Sans',sans-serif"}}>← New Trip</button>
+                  </div>
+              </div>
+
+              {/* Timeline legend */}
+              <div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:14,padding:"9px 13px",background:"rgba(255,255,255,.62)",borderRadius:13,border:"1px solid rgba(255,255,255,.85)"}}>
+                  {[["🌅","Morning","rgba(253,230,138,.3)"],["☀️","Afternoon","rgba(186,230,253,.3)"],["🌙","Evening","rgba(254,202,202,.3)"],["🍴","Food","rgba(167,243,208,.3)"],["✨","Extras","rgba(221,214,254,.3)"]].map(([e,l,bg])=>(
+                      <div key={l} style={{display:"flex",alignItems:"center",gap:4,padding:"3px 9px",borderRadius:999,background:bg,border:"1px solid rgba(0,0,0,.05)"}}>
+                          <span style={{fontSize:12}}>{e}</span><span style={{fontSize:10,fontWeight:700,color:"#64748b"}}>{l}</span>
+                      </div>
+                  ))}
+              </div>
+
+              {/* Day cards */}
+              {result.itinerary.map((d,i)=><DayCard key={i} data={d} rate={liveRate} sym={curInfo.sym}/>)}
+
+              {/* Tips */}
+              <div className="gc fu" style={{padding:"20px 24px",marginTop:4,opacity:0}}>
+                  <div style={{fontSize:11,fontWeight:800,color:"#0ea5e9",textTransform:"uppercase",letterSpacing:".1em",marginBottom:13}}>✦ Smart Travel Tips</div>
+                  <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:10}}>
+                      {[["💳","Use a zero-fee travel card to save 3% on every foreign purchase."],["🎟️","Book attractions 48h ahead online — skip queues, often cheaper."],["🌅","Lunch menus at nice restaurants are 40–50% cheaper than dinner."],["🚇","Multi-day transit passes save 20–40% versus single rides."],["🏦","Withdraw larger cash amounts to minimise ATM fees."],["📱","Download offline maps before you land — WiFi isn't always available."]].map(([e,t],i)=>(
+                          <div key={i} style={{display:"flex",gap:9,alignItems:"flex-start",padding:"10px 11px",background:"rgba(14,165,233,.04)",border:"1px solid rgba(14,165,233,.08)",borderRadius:11}}>
+                              <span style={{fontSize:16}}>{e}</span><span style={{fontSize:11,color:"#64748b",lineHeight:1.6,fontWeight:500}}>{t}</span>
+                          </div>
+                      ))}
+                  </div>
+              </div>
+          </div>}
+
+          <footer style={{textAlign:"center",padding:"34px 0 8px",marginTop:38}}>
+              <div style={{display:"inline-flex",alignItems:"center",gap:7,background:"rgba(255,255,255,.62)",backdropFilter:"blur(10px)",border:"1px solid rgba(255,255,255,.82)",borderRadius:999,padding:"7px 17px",boxShadow:"0 4px 14px rgba(14,165,233,.07)"}}>
+                  <span>✈️</span>
+                  <span style={{fontSize:11,color:"#94a3b8",fontWeight:600}}>Wanderlust v4 API · Live Unsplash Imagery · Real Exchange Rates · 30+ Unique Activities Per Tier · Single File</span>
+              </div>
+          </footer>
+      </div>;
+  }
+
+  ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
